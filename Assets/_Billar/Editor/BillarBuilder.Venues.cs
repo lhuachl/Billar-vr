@@ -282,7 +282,7 @@ namespace Billar.EditorTools
             // Taco.fbx ya tiene el pivote en la punta y el cuerpo hacia -Z.
             var model = Model(CueFbx, "Modelo", root.transform);
             foreach (var r in model.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.On;
-            AddRifleToCue(cue, model);
+            cue.normalModel = model;
             root.SetActive(false);
             return cue;
         }

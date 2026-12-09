@@ -17,16 +17,16 @@ namespace Billar
 
         [TextArea(10, 40)]
         public string body =
-            "<size=140%><color=#FFD27A>BILLAR</color></size>\n<i>El Torneo Bizarro</i>\n\n\n" +
-            "<color=#FFD27A>Campeón</color>\nTú\n\n" +
-            "<color=#FFD27A>Rivales</color>\nTex el Vaquero\nTex Golfista\nDon Pingüino\nKanjo «Night 01»\n\n" +
-            "<color=#FFD27A>Con la participación de</color>\nEl Armadillo (blanca)\nEl Oso del Polo (comentarista)\nUn deportivo sin marca\nUna pared que ya no está\n\n" +
-            "<color=#FFD27A>Mesas</color>\nClásica · Club inglés (circular)\nMística (estrella) · Minigolf\n\n" +
-            "<color=#FFD27A>Modelos</color>\nHechos en Blender\n\n" +
-            "<color=#FFD27A>Motor</color>\nUnity · Meta Quest 3\n\n" +
-            "<color=#FFD27A>Música de fondo</color>\n«El problema»\n\n" +
-            "<color=#FFD27A>Ambiente de bar</color>\nColombian billar pool bar\nusbmed · Freesound #636450\n\n" +
-            "<color=#FFD27A>Efectos y temas de la gramola</color>\nSintetizados por código\n\n\n" +
+            "<size=140%><color=#E8B92F>BILLAR</color></size>\n<i>El Torneo Bizarro</i>\n\n\n" +
+            "<color=#E8B92F>Campeón</color>\nTú\n\n" +
+            "<color=#E8B92F>Rivales</color>\nTex el Vaquero\nTex Golfista\nDon Pingüino\nKanjo «Night 01»\n\n" +
+            "<color=#E8B92F>Con la participación de</color>\nEl Armadillo (blanca)\nEl Oso del Polo (comentarista)\nUn deportivo sin marca\nUna pared que ya no está\n\n" +
+            "<color=#E8B92F>Mesas</color>\nClásica · Club inglés (circular)\nMística (estrella) · Minigolf\n\n" +
+            "<color=#E8B92F>Modelos</color>\nHechos en Blender\n\n" +
+            "<color=#E8B92F>Motor</color>\nUnity · Meta Quest 3\n\n" +
+            "<color=#E8B92F>Música de fondo</color>\n«El problema»\n\n" +
+            "<color=#E8B92F>Ambiente de bar</color>\nColombian billar pool bar\nusbmed · Freesound #636450 · CC-BY 4.0\n\n" +
+            "<color=#E8B92F>Efectos de sonido</color>\nGrabaciones CC0 de Freesound:\nZa-Games · DigPro120 · bsumusictech · csaszi\nCaitlin_100 · Yarmonics · mccarthy · ChloePieterse\nSquirmTheVerm · timtube · thaighaudio · mrrap4food\n-Andreas · magnuswaker · cejordi84 · timothyd4y\nj_p_higgins · ecfike · Vic5555 · tec_studio\ncabled_mess · suntemple · Kastenfrosch\nRolly-SFX · DryDirt\n\n\n" +
             "Gracias por jugar.\n\n<size=80%>Ningún armadillo, pingüino u oso\nsufrió daños durante el torneo.\nLa pared sí.</size>";
 
 

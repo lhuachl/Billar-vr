@@ -15,7 +15,6 @@ MonoBehaviour:
   displayName: "Don Ping\xFCino"
   tagline: "Campe\xF3n del Polo Norte. Juega con las aletas."
   prefab: {fileID: 1182722472146895784, guid: 91b1cff632c0ebe40a40838edfd284a6, type: 3}
-  rifleCue: 0
   voicePitch: 1.65
   voiceRate: 11
   intro:

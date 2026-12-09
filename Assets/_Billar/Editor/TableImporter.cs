@@ -7,13 +7,14 @@ using UnityEngine;
 namespace Billar.EditorTools
 {
     /// <summary>
-    /// Crea los assets <see cref="TableDefinition"/> de las 4 mesas: la normal desde sus medidas
+    /// Crea los assets <see cref="TableDefinition"/> de las 5 mesas: la normal desde sus medidas
     /// y las alternativas desde Modelos3D/Mesas/&lt;Mesa&gt;/&lt;Mesa&gt;_geometria.json (generados en Blender).
     /// </summary>
     public static class TableImporter
     {
         public const string DataDir = "Assets/_Billar/Data/Mesas";
-        public const string Normal = "MesaNormal", Circular = "MesaCircular", Estrella = "MesaEstrella", Minigolf = "MesaMinigolf";
+        public const string Normal = "MesaNormal", Circular = "MesaCircular", Estrella = "MesaEstrella", Minigolf = "MesaMinigolf",
+            Circuito = "MesaCircuito";
 
         private static string ModelsDir => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Modelos3D", "Mesas"));
 
@@ -31,6 +32,9 @@ namespace Billar.EditorTools
                 // Minigolf: el tee (cabecera) en -X; el saque pasa por el túnel del molino hacia el triángulo en +X.
                 [Minigolf] = FromJson(Minigolf, "Minigolf", "Assets/_Billar/Art/MesasAlternativas/MesaMinigolf.fbx",
                     head: new Vector2(-0.7f, 0f), foot: new Vector2(0.7f, 0f), rackDir: Vector2.right),
+                // Circuito: saque por la recta del lado del jugador (-Z), con la isla central fuera de la línea de tiro.
+                [Circuito] = FromJson(Circuito, "Circuito nocturno", "Assets/_Billar/Art/MesasAlternativas/MesaCircuito.fbx",
+                    head: new Vector2(-0.6f, -0.45f), foot: new Vector2(0.3f, -0.45f), rackDir: Vector2.right),
             };
             AssetDatabase.SaveAssets();
             return d;
@@ -70,6 +74,7 @@ namespace Billar.EditorTools
             def.rackDirection = Vector2.right;
             def.water = new TableDefinition.Ellipse[0];
             def.sand = new TableDefinition.Ellipse[0];
+            def.raceLine = new Vector2[0];
             ComputePocketDirections(def);
             EditorUtility.SetDirty(def);
             return def;
@@ -101,6 +106,8 @@ namespace Billar.EditorTools
                 if (zonas.TryGetValue("agua", out var agua)) def.water = Ellipses(agua).ToArray();
                 if (zonas.TryGetValue("arena", out var arena)) def.sand = Ellipses(arena).ToArray();
             }
+            // Bucle por el centro de la pista (coches teledirigidos); solo lo tienen las mesas con circuito.
+            def.raceLine = root.TryGetValue("lineaCarrera_unity", out var linea) ? ((List<object>)linea).Select(V).ToArray() : new Vector2[0];
             def.headSpot = head;
             def.footSpot = foot;
             def.rackDirection = rackDir.normalized;

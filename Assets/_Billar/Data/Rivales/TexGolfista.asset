@@ -15,7 +15,6 @@ MonoBehaviour:
   displayName: Tex Golfista
   tagline: "Tex ha descubierto el golf. Nadie sabe por qu\xE9."
   prefab: {fileID: 3715664819804481410, guid: 4ba6b2c3f15b65c459ce678ce301bdfd, type: 3}
-  rifleCue: 0
   voicePitch: 1.05
   voiceRate: 8.5
   intro:

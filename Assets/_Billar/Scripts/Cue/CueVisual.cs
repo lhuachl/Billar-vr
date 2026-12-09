@@ -16,16 +16,6 @@ namespace Billar
 
         [Header("Modelos")]
         public GameObject normalModel;
-        /// <summary>Rifle-taco del jefe final (opcional).</summary>
-        public GameObject rifleModel;
-
-        /// <summary>Cambia entre el taco normal y el rifle-taco con láser.</summary>
-        public void UseRifle(bool rifle)
-        {
-            if (rifleModel == null) return;
-            if (normalModel != null) normalModel.SetActive(!rifle);
-            rifleModel.SetActive(rifle);
-        }
 
         private Vector3 ballCenter, direction;
         private Vector2 spin;

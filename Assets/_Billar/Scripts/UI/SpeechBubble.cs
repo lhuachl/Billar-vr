@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Billar
 {
     /// <summary>
-    /// Bocadillo sobre la cabeza de un personaje: mira siempre al jugador y "habla" con una voz de galimatías
-    /// procedural (sílabas sintetizadas en <see cref="BillarAudio"/>).
+    /// Bocadillo sobre la cabeza de un personaje: mira siempre al jugador y "habla" con una voz
+    /// de galimatías (sílabas grabadas del <see cref="SoundBank"/>).
     /// </summary>
     public sealed class SpeechBubble : MonoBehaviour
     {

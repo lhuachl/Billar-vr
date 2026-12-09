@@ -5,10 +5,11 @@ namespace Billar
     /// <summary>Escenario: qué escena se carga y con qué iluminación.</summary>
     public enum Venue { Bar, BarNoche, BarArtico, BarAurora, BarFinal }
 
-    public enum GameMode { Campaign, Quick, TwoPlayers, Practice, Challenge }
+    public enum GameMode { Campaign, Quick, Practice, Challenge }
 
     /// <summary>Rarezas que se pueden activar en un nivel (y en partida rápida).</summary>
-    public enum ModifierKind { Armadillo, Pinball, IcyFelt, FrozenBalls, MoonPockets, Chaos }
+    /// <remarks>Los valores nuevos van siempre al final: los niveles guardan el número.</remarks>
+    public enum ModifierKind { Armadillo, Pinball, IcyFelt, FrozenBalls, MoonPockets, Chaos, Nitro, Drift, RcCars }
 
     /// <summary>
     /// Un nivel: escenario, mesa, rarezas, rival y textos. Los 7 niveles de la campaña son assets en

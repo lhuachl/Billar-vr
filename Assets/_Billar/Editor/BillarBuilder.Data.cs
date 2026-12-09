@@ -50,7 +50,7 @@ namespace Billar.EditorTools
                 weird: new[] { "La aurora dice que vas a perder.", "Esa tronera está dormida. Shhh." });
             var kanjo = BuildRival("Kanjo", "Kanjo «Night 01»", 2.1f, 0.85f, 10f,
                 "Piloto callejero. Aparca donde quiere. Incluso dentro del bar.",
-                intro: new[] { "¿Esto es un bar? Lo era. Ahora es mi garaje.", "He venido a por el trofeo. Y a por gasolina." },
+                intro: new[] { "¿Esto es un bar? Lo era. Ahora es mi garaje.", "Mis chicos han llegado. Esto ya es un circuito." },
                 goodShot: new[] { "Nitro.", "Cambio de marcha y dentro.", "Demasiado fácil." },
                 miss: new[] { "Se me ha calado el taco.", "Mal agarre en la curva." },
                 foul: new[] { "Eso ha sido un derrape controlado.", "Mi taco tiene el turbo roto." },
@@ -58,9 +58,8 @@ namespace Billar.EditorTools
                 playerGood: new[] { "Nada mal... para ir a pie.", "Vale, vale. Tienes motor." },
                 win: new[] { "Te he doblado, novato.", "El trofeo se viene en el maletero." },
                 lose: new[] { "Esto no ha terminado... necesito más caballos.", "Me llevo el coche. Y la dignidad, si la encuentro." },
-                weird: new[] { "¿Quién ha dejado un armadillo en la pista?", "Este caos me encanta." });
+                weird: new[] { "¡Vuelta de calentamiento!", "Este caos me encanta.", "¡Paso, que van los pequeños!", "Huele a neumático quemado. Me encanta." });
 
-            kanjo.rifleCue = true;   // juega con el rifle-taco láser
             EditorUtility.SetDirty(kanjo);
 
             var walker = BuildArmadilloWalker();
@@ -87,15 +86,15 @@ namespace Billar.EditorTools
                 Level(6, "Hoyo en Uno", "HOYO EN UNO", Venue.Bar, tables[TableImporter.Minigolf], new ModifierKind[0], golfista, Difficulty.Dificil,
                     "Bola 8 en la mesa de minigolf: molino giratorio, lago y búnkeres de arena.",
                     "Nivel 6: noche de minigolf. Cuidado con las aspas del molino, el lago y la arena.", "Bandera de golf"),
-                Level(7, "La Gran Final", "LA GRAN FINAL", Venue.BarFinal, normal, new[] { ModifierKind.Chaos }, kanjo, Difficulty.Dificil,
-                    "Kanjo ha aparcado su deportivo dentro del bar. Caos: cada turno, una rareza al azar.",
-                    "La Gran Final. Kanjo ha entrado con el coche. Cada turno, una rareza distinta. ¡Gana el torneo!", "Copa de oro"),
+                Level(7, "La Gran Final", "LA GRAN FINAL", Venue.BarFinal, tables[TableImporter.Circuito], new[] { ModifierKind.Chaos, ModifierKind.RcCars }, kanjo, Difficulty.Dificil,
+                    "Kanjo y su banda han tomado el bar y lo han convertido en un circuito. Cada turno, una rareza; cada pocos, carrera de coches teledirigidos.",
+                    "La Gran Final en el circuito nocturno. Cada turno, una rareza; los coches teledirigidos de Kanjo cruzan la pista cada pocos turnos. ¡Gana el torneo!", "Copa de oro"),
             };
             for (int i = 0; i < levels.Count - 1; i++) { levels[i].next = levels[i + 1]; EditorUtility.SetDirty(levels[i]); }
 
             var assets = ScriptableObject.CreateInstance<GameAssets>();
             assets.campaign = levels.ToArray();
-            assets.tables = new[] { normal, tables[TableImporter.Circular], tables[TableImporter.Estrella], tables[TableImporter.Minigolf] };
+            assets.tables = new[] { normal, tables[TableImporter.Circular], tables[TableImporter.Estrella], tables[TableImporter.Minigolf], tables[TableImporter.Circuito] };
             assets.rivals = new[] { tex, golfista, pinguino, kanjo };
             assets.challenges = BuildChallenges(assets.tables);
             assets.markerMaterial = SpriteMat("Marcador", Color.white);
@@ -234,24 +233,5 @@ namespace Billar.EditorTools
             return SavePrefab(root, $"{PrefabDir}/Rarezas/ArmadilloAndando.prefab");
         }
 
-        private static SpeechBubble BuildSpeechBubble(Transform parent, float height, float pitch, float rate)
-        {
-            var c = Canvas("Bocadillo", parent, new Vector2(620, 170), 0.62f);
-            c.transform.localPosition = new Vector3(0, height, 0);
-            var group = c.gameObject.AddComponent<CanvasGroup>();
-            var bg = Panel(c.transform, "Fondo", Vector2.zero, new Vector2(620, 170), new Color(0.98f, 0.96f, 0.9f, 0.95f));
-            bg.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-            bg.type = UnityEngine.UI.Image.Type.Sliced;
-            var tail = Panel(c.transform, "Pico", new Vector2(0, -92), new Vector2(30, 30), new Color(0.98f, 0.96f, 0.9f, 0.95f));
-            tail.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
-            var t = Text(c.transform, "", 34, new Color(0.12f, 0.08f, 0.05f), Vector2.zero, new Vector2(580, 150));
-            t.textWrappingMode = TextWrappingModes.Normal;
-            var sb = c.gameObject.AddComponent<SpeechBubble>();
-            sb.text = t;
-            sb.group = group;
-            sb.voicePitch = pitch;
-            sb.syllablesPerSecond = rate;
-            return sb;
-        }
     }
 }

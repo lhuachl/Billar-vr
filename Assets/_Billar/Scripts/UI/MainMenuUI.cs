@@ -4,16 +4,16 @@ using UnityEngine;
 namespace Billar
 {
     /// <summary>
-    /// Menú principal: Campaña, Partida rápida, Desafíos, Práctica, 2 jugadores, Opciones y Salir.
-    /// Los paneles los crea el builder; aquí se rellenan los textos (estrellas, candados...) y las acciones.
+    /// Menú principal (prefab UI_MenuPrincipal): las 7 cartas de lotería de la campaña (todas abiertas) y debajo
+    /// Partida rápida, Desafíos, Práctica libre, Opciones y Salir. Aquí solo se rellenan los textos y las acciones.
     /// </summary>
     public sealed class MainMenuUI : MonoBehaviour
     {
         public GameAssets assets;
-        public MenuNavigator mainPanel;      // Campaña · Partida rápida · Desafíos · Práctica · 2 jugadores · Opciones · Salir
-        public MenuNavigator campaignPanel;  // 7 niveles + Volver
+        public MenuNavigator mainPanel;      // 7 cartas · Partida rápida · Desafíos · Práctica · Opciones · Salir
+        public LoteriaCard[] cards;          // las cartas de la campaña (elementos 0..6 de mainPanel)
         public MenuNavigator quickPanel;     // Escenario · Mesa · Rareza · Rival · Dificultad · ¡Jugar! · Volver
-        public MenuNavigator tablePanel;     // 4 mesas + Volver (práctica y 2 jugadores)
+        public MenuNavigator tablePanel;     // 4 mesas + Volver (práctica)
         public MenuNavigator challengesPanel;// desafíos + Volver
         public MenuNavigator optionsPanel;   // Dificultad · Línea guía · Viñeta · Volumen · Volver
         public TMPro.TMP_Text subtitle;
@@ -27,27 +27,26 @@ namespace Billar
 
         private readonly List<ModifierKind?> quickMods = new List<ModifierKind?>
         {
-            null, ModifierKind.Armadillo, ModifierKind.Pinball, ModifierKind.IcyFelt, ModifierKind.FrozenBalls, ModifierKind.MoonPockets, ModifierKind.Chaos,
+            null, ModifierKind.Armadillo, ModifierKind.Pinball, ModifierKind.IcyFelt, ModifierKind.FrozenBalls, ModifierKind.MoonPockets,
+            ModifierKind.Nitro, ModifierKind.Drift, ModifierKind.RcCars, ModifierKind.Chaos,
         };
 
         private void Start()
         {
-            all = new[] { mainPanel, campaignPanel, quickPanel, tablePanel, challengesPanel, optionsPanel };
+            all = new[] { mainPanel, quickPanel, tablePanel, challengesPanel, optionsPanel };
 
-            mainPanel.Bind(0, () => { RefreshCampaign(); Open(campaignPanel); });
-            mainPanel.Bind(1, () => { RefreshQuick(); Open(quickPanel); });
-            mainPanel.Bind(2, () => { RefreshChallenges(); Open(challengesPanel); });
-            mainPanel.Bind(3, () => OpenTables(GameMode.Practice));
-            mainPanel.Bind(4, () => OpenTables(GameMode.TwoPlayers));
-            mainPanel.Bind(5, () => Open(optionsPanel));
-            mainPanel.Bind(6, SceneLoader.Quit);
-
-            for (int i = 0; i < campaignPanel.items.Count - 1; i++)
+            int n = cards.Length;
+            for (int i = 0; i < n; i++)
             {
                 int idx = i;
-                campaignPanel.Bind(i, () => { if (idx < assets.campaign.Length) MatchSetup.Play(assets.campaign[idx], GameMode.Campaign); });
+                mainPanel.Bind(i, () => PlayLevel(idx));
             }
-            campaignPanel.Bind(campaignPanel.items.Count - 1, () => Open(mainPanel));
+            mainPanel.Bind(n, () => { RefreshQuick(); Open(quickPanel); });
+            mainPanel.Bind(n + 1, () => { RefreshChallenges(); Open(challengesPanel); });
+            mainPanel.Bind(n + 2, () => OpenTables(GameMode.Practice));
+            mainPanel.Bind(n + 3, () => Open(optionsPanel));
+            mainPanel.Bind(n + 4, SceneLoader.Quit);
+            RefreshCampaign();
 
             for (int i = 0; i < tablePanel.items.Count - 1; i++)
             {
@@ -64,7 +63,7 @@ namespace Billar
             quickPanel.Bind(5, PlayQuick);
             quickPanel.Bind(6, () => Open(mainPanel));
 
-            // Desafíos: 7 por página · fila de página (‹ ›) · Volver.
+            // Desafíos: 5 por página · fila de página (izquierda/derecha) · Volver.
             for (int i = 0; i < ChallengeRows; i++)
             {
                 int row = i;
@@ -79,7 +78,6 @@ namespace Billar
             optionsPanel.Bind(3, null, d => { GameSettings.Volume = Mathf.Round((GameSettings.Volume + d * 0.1f) * 10f) / 10f; RefreshOptions(); });
             optionsPanel.Bind(4, () => Open(mainPanel));
 
-            JukeboxMusic.Request(JukeboxMusic.Style.Lounge);
             RefreshOptions();
             RefreshSubtitle();
             Open(mainPanel);
@@ -101,34 +99,42 @@ namespace Billar
         {
             if (subtitle == null) return;
             var d = SaveSystem.Data;
-            subtitle.text = d.campaignCompleted ? "¡Campeón del Torneo Bizarro! · " + d.TotalStars() + " ★"
-                : d.TotalStars() > 0 ? "El Torneo Bizarro · " + d.TotalStars() + " ★" : "Billar VR con mecánicas raras";
+            subtitle.text = d.campaignCompleted ? "¡Campeón del Torneo Bizarro! · " + d.TotalStars() + " " + UiGlyphs.Star
+                : d.TotalStars() > 0 ? "El Torneo Bizarro · " + d.TotalStars() + " " + UiGlyphs.Star : "Siete cartas, siete mesas raras. Elige una.";
         }
 
         // ------------------------------------------------------------------ Campaña
 
+        /// <summary>Todos los niveles están abiertos desde el principio; el progreso solo guarda las estrellas.</summary>
         private void RefreshCampaign()
         {
             var save = SaveSystem.Data;
-            for (int i = 0; i < campaignPanel.items.Count - 1; i++)
+            for (int i = 0; i < cards.Length; i++)
             {
-                if (i >= assets.campaign.Length) { campaignPanel.items[i].disabled = true; campaignPanel.SetLabel(i, "—"); continue; }
+                bool has = i < assets.campaign.Length;
+                mainPanel.items[i].disabled = !has;
+                if (!has) continue;
                 var lv = assets.campaign[i];
-                bool unlocked = lv.number <= save.unlockedLevel;
-                int stars = save.StarsOf(save.levels, lv.id);
-                campaignPanel.items[i].disabled = !unlocked;
-                campaignPanel.SetLabel(i, unlocked ? $"{lv.number} · {lv.title}   {PauseMenu.StarText(stars)}" : $"{lv.number} · ??? (gana el anterior)");
+                cards[i].Set(lv.number, lv.title, save.StarsOf(save.levels, lv.id));
             }
-            campaignPanel.Paint();
+            mainPanel.Paint();
         }
 
-        // ------------------------------------------------------------------ Práctica y 2 jugadores
+        /// <summary>La carta se da la vuelta y luego se carga el nivel.</summary>
+        private void PlayLevel(int idx)
+        {
+            if (idx >= assets.campaign.Length) return;
+            mainPanel.Interactive = false;
+            cards[idx].FlipThen(() => MatchSetup.Play(assets.campaign[idx], GameMode.Campaign));
+        }
+
+        // ------------------------------------------------------------------ Práctica
 
         private void OpenTables(GameMode mode)
         {
             tableMode = mode;
             for (int i = 0; i < tablePanel.items.Count - 1; i++)
-                tablePanel.SetLabel(i, i < assets.tables.Length ? (mode == GameMode.Practice ? "Practicar: " : "2 jugadores: ") + assets.tables[i].displayName : "—");
+                tablePanel.SetLabel(i, i < assets.tables.Length ? "Practicar: " + assets.tables[i].displayName : "—");
             Open(tablePanel);
         }
 
@@ -136,8 +142,8 @@ namespace Billar
         {
             if (idx >= assets.tables.Length) return;
             var lv = ScriptableObject.CreateInstance<LevelDefinition>();
-            lv.id = tableMode == GameMode.Practice ? "practica" : "dosjugadores";
-            lv.title = tableMode == GameMode.Practice ? "Práctica libre" : "2 jugadores";
+            lv.id = "practica";
+            lv.title = "Práctica libre";
             lv.table = assets.tables[idx];
             lv.venue = Venue.Bar;
             MatchSetup.Play(lv, tableMode);
@@ -159,11 +165,11 @@ namespace Billar
         private void RefreshQuick()
         {
             var m = quickMods[qModifier];
-            quickPanel.SetLabel(0, "Escenario:  ‹ " + ModifierInfo.VenueName(QuickVenues[qVenue]) + " ›");
-            quickPanel.SetLabel(1, "Mesa:  ‹ " + (assets.tables.Length > 0 ? assets.tables[qTable].displayName : "—") + " ›");
-            quickPanel.SetLabel(2, "Rareza:  ‹ " + (m == null ? "Ninguna" : ModifierInfo.Name(m.Value)) + " ›");
-            quickPanel.SetLabel(3, "Rival:  ‹ " + (assets.rivals.Length > 0 ? assets.rivals[qRival].displayName : "—") + " ›");
-            quickPanel.SetLabel(4, "Dificultad:  ‹ " + GameSettings.DifficultyName(GameSettings.Difficulty) + " ›");
+            quickPanel.SetLabel(0, UiGlyphs.Choice("Escenario:", ModifierInfo.VenueName(QuickVenues[qVenue])));
+            quickPanel.SetLabel(1, UiGlyphs.Choice("Mesa:", assets.tables.Length > 0 ? assets.tables[qTable].displayName : "—"));
+            quickPanel.SetLabel(2, UiGlyphs.Choice("Rareza:", m == null ? "Ninguna" : ModifierInfo.Name(m.Value)));
+            quickPanel.SetLabel(3, UiGlyphs.Choice("Rival:", assets.rivals.Length > 0 ? assets.rivals[qRival].displayName : "—"));
+            quickPanel.SetLabel(4, UiGlyphs.Choice("Dificultad:", GameSettings.DifficultyName(GameSettings.Difficulty)));
         }
 
         private void PlayQuick()
@@ -184,7 +190,7 @@ namespace Billar
 
         // ------------------------------------------------------------------ Desafíos
 
-        private const int ChallengeRows = 7;
+        private const int ChallengeRows = 5;
         private int cPage;
         private int Pages => Mathf.Max(1, (assets.challenges.Length + ChallengeRows - 1) / ChallengeRows);
 
@@ -204,11 +210,12 @@ namespace Billar
                 int idx = cPage * ChallengeRows + i;
                 bool has = idx < assets.challenges.Length;
                 challengesPanel.items[i].disabled = !has;
+                challengesPanel.SetNumber(i, has ? (idx + 1).ToString() : "");
                 if (!has) { challengesPanel.SetLabel(i, ""); continue; }
                 var c = assets.challenges[idx];
-                challengesPanel.SetLabel(i, $"{idx + 1} · {c.title}   {PauseMenu.StarText(save.StarsOf(save.challenges, c.id))}");
+                challengesPanel.SetLabel(i, $"{c.title}   {UiGlyphs.Stars(save.StarsOf(save.challenges, c.id))}");
             }
-            challengesPanel.SetLabel(ChallengeRows, $"‹ Página {cPage + 1}/{Pages} ›   {total}/{assets.challenges.Length * 3} ★");
+            challengesPanel.SetLabel(ChallengeRows, UiGlyphs.Choice("Página", $"{cPage + 1}/{Pages}") + $"   {total}/{assets.challenges.Length * 3} {UiGlyphs.Star}");
             challengesPanel.Paint();
         }
 
@@ -216,10 +223,10 @@ namespace Billar
 
         private void RefreshOptions()
         {
-            optionsPanel.SetLabel(0, "Dificultad (partida rápida):  ‹ " + GameSettings.DifficultyName(GameSettings.Difficulty) + " ›");
+            optionsPanel.SetLabel(0, UiGlyphs.Choice("Dificultad (partida rápida):", GameSettings.DifficultyName(GameSettings.Difficulty)));
             optionsPanel.SetLabel(1, "Línea guía:  " + (GameSettings.ShowGuide ? "Sí" : "No"));
             optionsPanel.SetLabel(2, "Viñeta de confort:  " + (GameSettings.ComfortVignette ? "Sí" : "No"));
-            optionsPanel.SetLabel(3, "Volumen:  ‹ " + Mathf.RoundToInt(GameSettings.Volume * 100) + "% ›");
+            optionsPanel.SetLabel(3, UiGlyphs.Choice("Volumen:", Mathf.RoundToInt(GameSettings.Volume * 100) + "%"));
         }
     }
 }

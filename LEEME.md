@@ -8,11 +8,10 @@ Billar VR con mecánicas raras, solo en modo sentado. Menú principal en un bar,
 
 | Modo | Qué es |
 |---|---|
-| Campaña «El Torneo Bizarro» | 7 niveles de bola 8 contra la IA, se desbloquean en orden. ★ ganar · ★★ con ≤2 faltas · ★★★ sin faltas. Cada nivel ganado da un trofeo |
+| Campaña «El Torneo Bizarro» | 7 niveles de bola 8 contra la IA, todos abiertos desde el principio. ★ ganar · ★★ con ≤2 faltas · ★★★ sin faltas. Cada nivel ganado da un trofeo |
 | Partida rápida | Eliges escenario, mesa, rareza, rival y dificultad |
 | Desafíos | 17 retos con las bolas ya colocadas (tronera marcada, por la banda, combinación, en orden, topes, portales, túnel del molino...). ★ según los tiros usados |
 | Práctica libre | Sin rival ni reglas, en cualquier mesa; Pausa → Recolocar triángulo |
-| 2 jugadores | Bola 8 pasándose el casco |
 
 | Nivel | Escenario · mesa | Rareza | Rival |
 |---|---|---|---|
@@ -24,7 +23,9 @@ Billar VR con mecánicas raras, solo en modo sentado. Menú principal en un bar,
 | 6 · Hoyo en Uno | Bar · minigolf | Aspas del molino, lago y búnkeres de arena | Tex golfista |
 | 7 · La Gran Final | Bar con la pared reventada | Kanjo entra con su deportivo; caos: una rareza distinta cada 2 turnos. Él juega con un rifle-taco láser | Kanjo |
 
-Al ganar la final salen los créditos. La música (un tema por escenario) y todos los sonidos se generan por código.
+Al ganar la final salen los créditos.
+
+Sonido: la música de fondo es «El problema» (aportada por el autor); el ambiente de bar es «Colombian billar pool bar» de usbmed (Freesound #636450, **CC-BY 4.0**); los efectos son grabaciones CC0 de Freesound. Nada se genera por código. Origen, autor, licencia y recortes de cada archivo: `Assets/_Billar/Audio/FUENTES.md`; originales en `Audio_origen/`.
 
 Escenas: `MainMenu`, `Escenario_Bar` y `Escenario_Artico` (`Assets/_Billar/Scenes/`). Cada partida se monta al cargar
 la escena según el nivel elegido (`MatchSetup` → `MatchBootstrap`). Niveles, mesas, rivales y desafíos son assets en

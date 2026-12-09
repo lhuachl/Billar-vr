@@ -50,6 +50,7 @@ MonoBehaviour:
   footSpot: {x: 0, y: 0.25}
   rackDirection: {x: 0, y: 1}
   bumpers: 1
+  raceLine: []
   water: []
   sand: []
   rollDecel: 0.16

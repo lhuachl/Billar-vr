@@ -82,12 +82,13 @@ namespace Billar
             foreach (var s in c.balls) balls[s.number].PlaceAt(table.LocalToBallWorld(s.pos));
         }
 
-        /// <summary>¿Cabe una bola aquí sin solaparse con otras ni salirse del paño?</summary>
+        /// <summary>¿Cabe una bola aquí sin solaparse con otras, sin salirse del paño y sin meterse en un obstáculo?</summary>
         public bool IsPositionFree(Vector3 world, Ball ignore = null)
         {
             var local = table.WorldToLocal2D(world);
             if (!table.IsInsidePlayArea(local, 0.002f)) return false;
             if (table.PocketAt(world) >= 0) return false;
+            if (InsideObstacle(world)) return false;
             float min = TableGeometry.BallRadius * 2f + 0.002f;
             foreach (var b in balls)
             {
@@ -116,6 +117,20 @@ namespace Billar
             // Mesa muy llena: cualquier hueco libre.
             var free = FindFreeSpot(ball);
             ball.PlaceAt(free ?? table.FootSpot);
+        }
+
+        /// <summary>
+        /// ¿La bola tocaría un obstáculo (topes, molino, isla...)? Además del solape, se mira hacia abajo desde
+        /// arriba: una bola metida entera dentro de una malla cóncava no toca ningún triángulo.
+        /// </summary>
+        public static bool InsideObstacle(Vector3 world)
+        {
+            int mask = BillarLayers.ObstacleMask;
+            if (mask == 0) return false;
+            float r = TableGeometry.BallRadius;
+            if (Physics.CheckSphere(world, r + 0.002f, mask, QueryTriggerInteraction.Ignore)) return true;
+            const float above = 0.4f;
+            return Physics.Raycast(world + Vector3.up * above, Vector3.down, above - r, mask, QueryTriggerInteraction.Ignore);
         }
 
         /// <summary>Un punto libre cualquiera de la zona de juego (rejilla de 4 cm), o null si no hay.</summary>

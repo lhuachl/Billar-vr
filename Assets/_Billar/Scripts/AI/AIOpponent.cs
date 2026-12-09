@@ -39,9 +39,6 @@ namespace Billar
         /// <summary>Dificultad de este rival (la pone el nivel; por defecto la de las opciones).</summary>
         [System.NonSerialized] public Difficulty? difficultyOverride;
 
-        /// <summary>El rival juega con el rifle-taco (Kanjo).</summary>
-        public bool rifleCue;
-
         /// <summary>Error angular (grados, desviación típica) y de fuerza (fracción) según la dificultad.</summary>
         public static void ErrorsFor(Difficulty d, out float angleSigma, out float powerSigma, out int choiceSpread)
         {
@@ -97,6 +94,8 @@ namespace Billar
             float powerError = 1f + Gaussian() * powSigma;
             Vector3 dir = Quaternion.Euler(0, angleError, 0) * shot.direction;
             float power = Mathf.Clamp01(shot.power * powerError);
+            // Con nitro el golpe sale más fuerte: el rival lo sabe y pega más suave.
+            if (CueStrike.PowerScale > 1f) power = strike.SpeedToPower(strike.PowerToSpeed(power) / CueStrike.PowerScale);
 
             var rival = figure != null ? figure.GetComponent<RivalController>() : null;
             if (rival != null) rival.Play("Walk");
@@ -104,7 +103,6 @@ namespace Billar
             if (rival != null) rival.Play("Aim");
 
             // Alinear el taco poco a poco, para que el jugador vea qué va a hacer.
-            cue.UseRifle(rifleCue);
             cue.Show(true);
             float startYaw = TableViewRig.YawOf(dir) + (rng.NextDouble() < 0.5 ? -9f : 9f);
             float endYaw = TableViewRig.YawOf(dir);

@@ -9,6 +9,10 @@ namespace Billar
     /// <summary>
     /// Navegación de menús VR con joystick: arriba/abajo elige, izquierda/derecha cambia un valor,
     /// gatillo / A / Enter confirma. Funciona con cualquier mando o teclado, sin raycast.
+    /// Los elementos marcados como <see cref="Item.strip"/> forman una franja horizontal (las cartas de la campaña):
+    /// izquierda/derecha se mueve por ella y arriba/abajo sale de ella.
+    /// El elemento enfocado se eleva (<see cref="Item.lift"/>) y el panel entra con un fundido; todo en tiempo sin escalar.
+    /// Los colores y los prefabs están en Assets/_Billar/Prefabs/UI.
     /// </summary>
     public sealed class MenuNavigator : MonoBehaviour
     {
@@ -17,33 +21,73 @@ namespace Billar
         {
             public Image background;
             public TMP_Text label;
+            [Tooltip("Número de la placa roja (opcional)")]
+            public TMP_Text number;
+            [Tooltip("Parte que se eleva al enfocar (la sombra se queda abajo)")]
+            public RectTransform lift;
+            [Tooltip("Pertenece a la franja horizontal (cartas)")]
+            public bool strip;
             public bool disabled;
             [NonSerialized] public Action onConfirm;
             [NonSerialized] public Action<int> onAdjust;
+            [NonSerialized] public Vector2 basePos;
         }
 
         public List<Item> items = new List<Item>();
-        public Color normalColor = new Color(0.12f, 0.09f, 0.06f, 0.85f);
-        public Color selectedColor = new Color(0.78f, 0.58f, 0.22f, 0.95f);
-        public Color disabledColor = new Color(0.1f, 0.1f, 0.1f, 0.6f);
+        [Header("Colores (relleno · texto)")]
+        public Color normalColor = new Color32(0xF3, 0xEB, 0xD8, 255);
+        public Color selectedColor = new Color32(0xE8, 0xB9, 0x2F, 255);
+        public Color disabledColor = new Color32(0xC9, 0xC0, 0xAC, 255);
+        public Color labelColor = new Color32(0x1C, 0x1A, 0x17, 255);
+        public Color labelSelectedColor = new Color32(0x1C, 0x1A, 0x17, 255);
+        public Color labelDisabledColor = new Color32(0x7A, 0x72, 0x64, 255);
+        [Header("Movimiento")]
+        public float liftHeight = 5f, liftScale = 1.03f;
+        public float stripLiftHeight = 40f, stripLiftScale = 1.12f, stripTilt = 8f;
+        [Tooltip("Entrada del panel: desplazamiento (m) y duración (s)")]
+        public float enterOffset = 0.02f, enterSeconds = 0.22f;
         public bool useUnscaledTime = true;
 
         public int Selected { get; private set; }
+        /// <summary>Si es false, no responde al mando (p. ej. mientras una carta se da la vuelta).</summary>
+        public bool Interactive { get; set; } = true;
 
-        private float repeatAt;
-        private float confirmBlockedUntil;
-        private int lastDir;
+        private float repeatAt, confirmBlockedUntil;
+        private int lastDir, lastStrip = -1;
+        private bool initialized;
+        private CanvasGroup group;
+        private Vector3 restPos;
+        private float enterT;
+
+        private float Now => useUnscaledTime ? Time.unscaledTime : Time.time;
+        private float Dt => useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+
+        private void Init()
+        {
+            if (initialized) return;
+            initialized = true;
+            foreach (var it in items) if (it.lift != null) it.basePos = it.lift.anchoredPosition;
+            group = GetComponentInChildren<CanvasGroup>(true);
+        }
 
         private void OnEnable()
         {
+            Init();
+            restPos = transform.localPosition;   // quien abre el panel puede haberlo recolocado
+            Interactive = true;
             Selected = Mathf.Clamp(Selected, 0, Mathf.Max(0, items.Count - 1));
             if (items.Count > 0 && items[Selected].disabled) Move(1);
             repeatAt = Now + 0.25f;
             confirmBlockedUntil = Now + 0.3f; // evita que el gatillo que abrió el menú lo confirme
+            enterT = 0f;
             Paint();
+            Animate(true);
         }
 
-        private float Now => useUnscaledTime ? Time.unscaledTime : Time.time;
+        private void OnDisable()
+        {
+            if (initialized) transform.localPosition = restPos;
+        }
 
         public void Bind(int index, Action confirm, Action<int> adjust = null)
         {
@@ -57,9 +101,15 @@ namespace Billar
             if (index >= 0 && index < items.Count && items[index].label != null) items[index].label.text = text;
         }
 
+        public void SetNumber(int index, string text)
+        {
+            if (index >= 0 && index < items.Count && items[index].number != null) items[index].number.text = text;
+        }
+
         private void Update()
         {
-            if (items.Count == 0) return;
+            Animate(false);
+            if (items.Count == 0 || !Interactive) return;
             Vector2 s = BillarInput.RightStick;
             if (s.sqrMagnitude < 0.05f) s = BillarInput.LeftStick;
 
@@ -72,9 +122,12 @@ namespace Billar
             {
                 repeatAt = Now + (dir == lastDir ? 0.18f : 0.4f);
                 lastDir = dir;
+                bool moved = true;
                 if (vdir != 0) Move(vdir);
-                else items[Selected].onAdjust?.Invoke(hdir);
-                if (vdir != 0 || items[Selected].onAdjust != null) BillarAudio.Instance?.PlayUiMove();
+                else if (items[Selected].strip) MoveInStrip(hdir);
+                else if (items[Selected].onAdjust != null) items[Selected].onAdjust(hdir);
+                else moved = false;
+                if (moved) BillarAudio.Instance?.PlayUiMove();
                 Paint();
             }
 
@@ -91,12 +144,41 @@ namespace Billar
             }
         }
 
+        private void StripRange(out int start, out int end)
+        {
+            start = items.FindIndex(i => i.strip);
+            end = items.FindLastIndex(i => i.strip);
+        }
+
+        /// <summary>Arriba/abajo: la franja cuenta como una sola fila y al volver a ella se recupera la última carta.</summary>
         private void Move(int step)
         {
-            for (int i = 0; i < items.Count; i++)
+            int n = items.Count;
+            StripRange(out int s0, out int s1);
+            int i = Selected;
+            if (s0 >= 0 && items[i].strip) { lastStrip = i; i = step > 0 ? s1 : s0; }
+            for (int k = 0; k < n; k++)
             {
-                Selected = (Selected + step + items.Count) % items.Count;
-                if (!items[Selected].disabled) return;
+                i = (i + step + n) % n;
+                if (items[i].strip)
+                {
+                    int target = lastStrip >= s0 && lastStrip <= s1 ? lastStrip : s0;
+                    if (!items[target].disabled) { Selected = target; return; }
+                    i = step > 0 ? s1 : s0;
+                    continue;
+                }
+                if (!items[i].disabled) { Selected = i; return; }
+            }
+        }
+
+        private void MoveInStrip(int step)
+        {
+            StripRange(out int s0, out int s1);
+            int count = s1 - s0 + 1, i = Selected;
+            for (int k = 0; k < count; k++)
+            {
+                i = s0 + ((i - s0 + step) % count + count) % count;
+                if (!items[i].disabled) { Selected = i; lastStrip = i; return; }
             }
         }
 
@@ -105,8 +187,34 @@ namespace Billar
             for (int i = 0; i < items.Count; i++)
             {
                 var it = items[i];
-                if (it.background != null) it.background.color = it.disabled ? disabledColor : i == Selected ? selectedColor : normalColor;
-                if (it.label != null) it.label.color = it.disabled ? new Color(0.5f, 0.5f, 0.5f) : i == Selected ? new Color(0.1f, 0.06f, 0.02f) : new Color(0.95f, 0.9f, 0.8f);
+                bool sel = i == Selected;
+                if (it.background != null) it.background.color = it.disabled ? disabledColor : sel ? selectedColor : normalColor;
+                if (it.label != null) it.label.color = it.disabled ? labelDisabledColor : sel ? labelSelectedColor : labelColor;
+            }
+        }
+
+        /// <summary>Elevación del elemento enfocado y entrada del panel (ease-out exponencial).</summary>
+        private void Animate(bool snap)
+        {
+            float k = snap ? 1f : 1f - Mathf.Exp(-Dt * 18f);
+            for (int i = 0; i < items.Count; i++)
+            {
+                var it = items[i];
+                if (it.lift == null) continue;
+                bool sel = i == Selected && !it.disabled && Interactive;
+                float h = sel ? (it.strip ? stripLiftHeight : liftHeight) : 0f;
+                float sc = sel ? (it.strip ? stripLiftScale : liftScale) : 1f;
+                var rot = Quaternion.Euler(sel && it.strip ? -stripTilt : 0f, 0f, 0f);
+                it.lift.anchoredPosition = Vector2.Lerp(it.lift.anchoredPosition, it.basePos + Vector2.up * h, k);
+                it.lift.localScale = Vector3.Lerp(it.lift.localScale, Vector3.one * sc, k);
+                it.lift.localRotation = Quaternion.Slerp(it.lift.localRotation, rot, k);
+            }
+            if (enterT < 1f && enterSeconds > 0f)
+            {
+                enterT = snap ? 0f : Mathf.Min(1f, enterT + Dt / enterSeconds);
+                float e = 1f - Mathf.Pow(1f - enterT, 3f);
+                transform.localPosition = restPos + Vector3.down * (enterOffset * (1f - e));
+                if (group != null) group.alpha = e;
             }
         }
     }

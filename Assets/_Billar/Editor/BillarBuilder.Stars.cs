@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -9,46 +8,19 @@ namespace Billar.EditorTools
     public static partial class BillarBuilder
     {
         private const string StarSpriteDir = "Assets/TextMesh Pro/Resources/Sprite Assets";
+        private const string IconSheet = Root + "/Art/UI/Sprites/iconos.png";
 
         /// <summary>
-        /// La fuente LiberationSans no tiene ★ ni ☆: se genera un TMP_SpriteAsset con las dos estrellas
-        /// (dibujadas por código) y se pone como sprite asset por defecto. TMP lo usa para los caracteres
-        /// que no encuentra en la fuente, así que basta con escribir ★/☆ en cualquier texto.
+        /// Iconos de texto (estrella llena, estrella vacía y las dos flechas de los valores ajustables) como
+        /// TMP_SpriteAsset por defecto, sacados de Art/UI/Sprites/iconos.png. Se escriben con <see cref="UiGlyphs"/>
+        /// (&lt;sprite name=...&gt;); ★ y ☆ siguen funcionando porque son los códigos de las dos estrellas.
         /// </summary>
         private static void BuildStarSprites()
         {
             EnsureFolder(StarSpriteDir);
-            const int cell = 64;
-            string texPath = StarSpriteDir + "/Estrellas.png";
-            var tex = new Texture2D(cell * 2, cell, TextureFormat.RGBA32, false);
-            var gold = new Color(1f, 0.84f, 0.35f);
-            for (int y = 0; y < cell; y++)
-            for (int x = 0; x < cell * 2; x++)
-            {
-                bool filled = x < cell;
-                float cov = 0;
-                // Supermuestreo 4x4 para suavizar los bordes.
-                for (int sy = 0; sy < 4; sy++)
-                for (int sx = 0; sx < 4; sx++)
-                {
-                    var p = new Vector2((x % cell + (sx + 0.5f) / 4f) / cell * 2 - 1, (y + (sy + 0.5f) / 4f) / cell * 2 - 1);
-                    bool outer = InStar(p, 0.95f);
-                    bool inside = filled ? outer : outer && !InStar(p, 0.62f);
-                    if (inside) cov += 1f / 16f;
-                }
-                tex.SetPixel(x, y, new Color(gold.r, gold.g, gold.b, cov));
-            }
-            tex.Apply();
-            System.IO.File.WriteAllBytes(texPath, tex.EncodeToPNG());
-            Object.DestroyImmediate(tex);
-            AssetDatabase.ImportAsset(texPath);
-            var imp = (TextureImporter)AssetImporter.GetAtPath(texPath);
-            imp.textureType = TextureImporterType.Default;
-            imp.alphaIsTransparency = true;
-            imp.mipmapEnabled = false;
-            imp.textureCompression = TextureImporterCompression.Uncompressed;
-            imp.SaveAndReimport();
-            var sheet = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            var sheet = AssetDatabase.LoadAssetAtPath<Texture2D>(IconSheet);
+            if (sheet == null) { Debug.LogError("[Billar] Falta " + IconSheet); return; }
+            int cell = sheet.height;
 
             string path = StarSpriteDir + "/Estrellas.asset";
             AssetDatabase.DeleteAsset(path);
@@ -57,17 +29,14 @@ namespace Billar.EditorTools
             asset.spriteSheet = sheet;
             // Sin versión, UpdateLookupTables intentaría «actualizar» el asset desde el formato antiguo y vaciaría las tablas.
             typeof(TMP_SpriteAsset).GetField("m_Version", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.SetValue(asset, "1.1.0");
-            var glyphs = asset.spriteGlyphTable;
-            var chars = asset.spriteCharacterTable;
-            uint[] codes = { 0x2605, 0x2606 };   // ★ ☆
-            string[] names = { "estrella", "estrella_vacia" };
-            for (int i = 0; i < 2; i++)
+            uint[] codes = { 0x2605, 0x2606, 0xE000, 0xE001 };   // ★ ☆ y dos de uso privado para las flechas
+            string[] names = { "estrella", "estrella_vacia", "flecha_izq", "flecha_der" };
+            for (int i = 0; i < names.Length; i++)
             {
                 var glyph = new TMP_SpriteGlyph((uint)i, new GlyphMetrics(cell, cell, 0, cell * 0.82f, cell * 1.05f),
                     new GlyphRect(i * cell, 0, cell, cell), 1f, 0);
-                glyphs.Add(glyph);
-                var ch = new TMP_SpriteCharacter(codes[i], glyph) { name = names[i], scale = 1f };
-                chars.Add(ch);
+                asset.spriteGlyphTable.Add(glyph);
+                asset.spriteCharacterTable.Add(new TMP_SpriteCharacter(codes[i], glyph) { name = names[i], scale = 1f });
             }
             var mat = new Material(Shader.Find("TextMeshPro/Sprite")) { name = "Estrellas Material" };
             mat.SetTexture("_MainTex", sheet);
@@ -86,19 +55,6 @@ namespace Billar.EditorTools
                 EditorUtility.SetDirty(settings);
             }
             AssetDatabase.SaveAssets();
-        }
-
-        /// <summary>¿Está p (en [-1,1]²) dentro de una estrella de 5 puntas de radio r?</summary>
-        private static bool InStar(Vector2 p, float r)
-        {
-            var poly = new List<Vector2>();
-            for (int k = 0; k < 10; k++)
-            {
-                float a = Mathf.PI / 2 + k * Mathf.PI / 5;
-                float rr = k % 2 == 0 ? r : r * 0.42f;
-                poly.Add(new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * rr + new Vector2(0, -0.04f));
-            }
-            return TableGeometry.PointInPolygon(poly.ToArray(), p);
         }
     }
 }

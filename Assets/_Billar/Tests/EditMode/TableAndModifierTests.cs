@@ -181,4 +181,36 @@ namespace Billar.Tests
             Assert.AreEqual(1, TurnManager.StarsFor(true, 3));
         }
     }
+
+    /// <summary>Sonidos: todos grabados, todos los eventos cubiertos y todos documentados en FUENTES.md.</summary>
+    public class SoundBankTests
+    {
+        private const string Bank = "Assets/_Billar/Data/SoundBank.asset";
+        private const string Sfx = "Assets/_Billar/Audio/SFX";
+        private const string Fuentes = "Assets/_Billar/Audio/FUENTES.md";
+
+        [Test]
+        public void EverySoundEventHasAClip()
+        {
+            var bank = AssetDatabase.LoadAssetAtPath<SoundBank>(Bank);
+            Assert.IsNotNull(bank, "Falta " + Bank + " (Billar → Construir escenas)");
+            foreach (var f in typeof(SoundBank).GetFields())
+            {
+                var v = f.GetValue(bank);
+                if (v is AudioClip[] clips) Assert.IsTrue(clips.Length > 0 && System.Array.TrueForAll(clips, c => c != null), "Evento sin sonido: " + f.Name);
+                else if (f.FieldType == typeof(AudioClip)) Assert.IsTrue((AudioClip)v != null, "Evento sin sonido: " + f.Name);
+            }
+        }
+
+        [Test]
+        public void EverySfxFileIsDocumented()
+        {
+            string doc = File.ReadAllText(Fuentes);
+            foreach (var path in Directory.GetFiles(Sfx, "*.wav", SearchOption.AllDirectories))
+            {
+                string rel = "SFX/" + path.Substring(Sfx.Length + 1).Replace("\\", "/");
+                StringAssert.Contains(rel, doc, rel + " no aparece en FUENTES.md");
+            }
+        }
+    }
 }

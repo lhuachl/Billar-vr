@@ -13,6 +13,11 @@ namespace Billar
         [Tooltip("Cuánto se separa el punto de golpe del centro con efecto máximo (fracción del radio)")]
         public float maxTipOffset = 0.55f;
 
+        /// <summary>Multiplicador de la velocidad de salida (rareza «Nitro»). La IA lo tiene en cuenta.</summary>
+        public static float PowerScale = 1f;
+        [Tooltip("Velocidad máxima de la blanca con nitro (m/s): más rápido salta las bandas")]
+        public float boostedMaxSpeed = 9f;
+
         /// <summary>Se dispara justo antes de aplicar el impulso (para empezar a registrar el tiro).</summary>
         public event Action BeforeStrike;
         /// <summary>Se dispara después del impulso.</summary>
@@ -35,6 +40,7 @@ namespace Billar
             BeforeStrike?.Invoke();
 
             float speed = PowerToSpeed(Mathf.Clamp01(power01));
+            if (PowerScale != 1f) speed = Mathf.Min(speed * PowerScale, Mathf.Max(maxSpeed, boostedMaxSpeed));
             Vector3 right = Vector3.Cross(Vector3.up, direction);
             float r = TableGeometry.BallRadius;
             Vector3 center = cue.Body.position;

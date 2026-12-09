@@ -5,7 +5,8 @@ namespace Billar
 {
     /// <summary>
     /// Bola en mano del jugador: mueves una blanca fantasma con el joystick (relativo a hacia donde miras)
-    /// y la colocas con el gatillo. Verde = sitio válido, roja = se solapa o está fuera.
+    /// y la colocas con el gatillo. Verde = sitio válido, roja = se solapa, está fuera o dentro de un obstáculo.
+    /// Solo cuenta una pulsación nueva: si el gatillo ya estaba apretado al empezar, hay que soltarlo antes.
     /// </summary>
     public sealed class CueBallPlacer : MonoBehaviour
     {
@@ -20,15 +21,20 @@ namespace Billar
         private Action onPlaced;
         private Vector3 position;
         private MaterialPropertyBlock mpb;
+        private bool needsRelease;
+        private int inputFrom;
 
-        public void Begin(Action placed)
+        /// <param name="start">Dónde aparece la blanca fantasma (por defecto, el punto de cabeza).</param>
+        public void Begin(Action placed, Vector3? start = null)
         {
             onPlaced = placed;
             Active = true;
+            needsRelease = true;
+            inputFrom = Time.frameCount + 1;
             mpb ??= new MaterialPropertyBlock();
             balls.Cue.Park();
             var table = balls.table;
-            position = table.HeadSpot;
+            position = start ?? table.HeadSpot;
             if (!balls.IsPositionFree(position, balls.Cue)) position = balls.FindFreeSpot(balls.Cue) ?? table.HeadSpot;
             ghost.gameObject.SetActive(true);
             view.EnterFreeView(TableViewRig.YawOf(table.LongAxis));
@@ -37,7 +43,9 @@ namespace Billar
 
         private void Update()
         {
-            if (!Active || Time.timeScale == 0f) return;
+            if (!Active) return;
+            if (Time.timeScale == 0f) { needsRelease = true; inputFrom = Time.frameCount + 2; return; }
+            if (needsRelease && !BillarInput.TriggerHeld) needsRelease = false;
 
             Vector2 move = BillarInput.LeftStick;
             if (move.sqrMagnitude < 0.02f) move = BillarInput.RightStick;
@@ -54,7 +62,7 @@ namespace Billar
             }
 
             bool valid = Refresh();
-            if (valid && BillarInput.TriggerPressed)
+            if (valid && !needsRelease && Time.frameCount >= inputFrom && BillarInput.TriggerPressed)
             {
                 Active = false;
                 ghost.gameObject.SetActive(false);

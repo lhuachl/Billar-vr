@@ -41,11 +41,31 @@ namespace Billar
                     m.Init(table, match.balls, match.boards);
                     return m;
                 }
+                case ModifierKind.Nitro:
+                {
+                    var m = host.AddComponent<NitroBoost>();
+                    m.Init(match.turns != null ? match.turns.strike : null, match.balls, match.assets != null ? match.assets.markerMaterial : null);
+                    return m;
+                }
+                case ModifierKind.Drift:
+                {
+                    var m = host.AddComponent<DriftFelt>();
+                    m.Init(match.balls);
+                    return m;
+                }
+                case ModifierKind.RcCars:
+                {
+                    if (!ModifierInfo.CompatibleWith(kind, table != null ? table.definition : null)) return null;
+                    var m = host.AddComponent<RcCars>();
+                    m.Init(table, match.balls, toast, match.assets != null ? match.assets.rcCar : null,
+                           match.assets != null ? match.assets.rcRemote : null, match.Rival);
+                    return m;
+                }
                 case ModifierKind.Chaos:
                 {
                     var chaos = host.AddComponent<ChaosMode>();
                     var list = new System.Collections.Generic.List<LevelModifier>();
-                    foreach (var k in new[] { ModifierKind.IcyFelt, ModifierKind.FrozenBalls, ModifierKind.MoonPockets, ModifierKind.Pinball })
+                    foreach (var k in ChaosPool)
                     {
                         if (!ModifierInfo.CompatibleWith(k, table != null ? table.definition : null)) continue;
                         var child = new GameObject("Caos_" + k);
@@ -61,6 +81,10 @@ namespace Billar
                     return null;
             }
         }
+
+        /// <summary>Rarezas que puede sacar el caos (las incompatibles con la mesa se saltan).</summary>
+        public static readonly ModifierKind[] ChaosPool =
+            { ModifierKind.IcyFelt, ModifierKind.FrozenBalls, ModifierKind.MoonPockets, ModifierKind.Pinball, ModifierKind.Nitro, ModifierKind.Drift };
 
         /// <summary>Material físico de las bandas de la mesa (el hielo rebota igual).</summary>
         private static PhysicsMaterial RailMaterial(TableGeometry table)

@@ -15,7 +15,6 @@ MonoBehaviour:
   displayName: Tex el Vaquero
   tagline: "Due\xF1o del bar y de todas las mesas del pueblo."
   prefab: {fileID: 1796177161793188855, guid: 41f52aee29349f54491d4243e6441ed3, type: 3}
-  rifleCue: 0
   voicePitch: 1
   voiceRate: 8.5
   intro:

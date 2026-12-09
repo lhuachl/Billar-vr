@@ -8,7 +8,7 @@ namespace Billar.EditorTools
 {
     /// <summary>
     /// Piezas de las fases 4 y 5: la Gran Final (pared rota, deportivo, polvo y la entrada de Kanjo),
-    /// el oso comentarista del bar ártico, la vitrina de trofeos del menú, los créditos y el rifle-taco.
+    /// el oso comentarista del bar ártico, la vitrina de trofeos del menú y el audio.
     /// </summary>
     public static partial class BillarBuilder
     {
@@ -170,58 +170,13 @@ namespace Billar.EditorTools
             var light = Light("LuzVitrina", vitrina.transform, LightType.Point, Vector3.zero, new Color(1f, 0.9f, 0.75f), 0.9f, 1.6f, LightShadows.None);
             light.transform.localPosition = new Vector3(0, 1.5f, 0.6f);
 
-            var c2 = Canvas("RotuloVitrina", vitrina.transform, new Vector2(600, 90), 0.9f);
-            c2.transform.localPosition = new Vector3(0, 2.18f, 0.25f);
-            c2.transform.localRotation = Quaternion.Euler(0, 180, 0);
-            var label = Text(c2.transform, "TROFEOS", 54, Gold, Vector2.zero, new Vector2(600, 90), FontStyles.Bold);
+            var label = BuildTrophyLabel(vitrina.transform);
 
             var tc = vitrina.AddComponent<TrophyCase>();
             tc.assets = assets;
             tc.trophies = renderers;
             tc.locked = LitMat("Trofeo_Bloqueado", new Color(0.05f, 0.05f, 0.06f), 0f, 0.3f);
             tc.label = label;
-        }
-
-        // ------------------------------------------------------------------ Créditos
-
-        private static CreditsRoll BuildCredits(Transform parent)
-        {
-            var root = new GameObject("Creditos");
-            root.transform.SetParent(parent, false);
-            var c = Canvas("Canvas", root.transform, new Vector2(800, 900), 0.9f);
-            Panel(c.transform, "Fondo", Vector2.zero, new Vector2(800, 900), new Color(0.05f, 0.04f, 0.03f, 1f));
-            var mask = new GameObject("Mascara", typeof(RectTransform));
-            mask.transform.SetParent(c.transform, false);
-            var mrt = (RectTransform)mask.transform;
-            mrt.sizeDelta = new Vector2(760, 860);
-            mask.AddComponent<RectMask2D>();
-            var t = Text(mask.transform, "", 38, new Color(1f, 0.95f, 0.85f), Vector2.zero, new Vector2(740, 400));
-            t.textWrappingMode = TextWrappingModes.Normal;
-            t.alignment = TextAlignmentOptions.Top;
-            var roll = root.AddComponent<CreditsRoll>();
-            roll.text = t;
-            roll.content = t.rectTransform;
-            root.SetActive(false);
-            return roll;
-        }
-
-        // ------------------------------------------------------------------ Rifle-taco
-
-        private static void AddRifleToCue(CueVisual cue, GameObject normalModel)
-        {
-            const string fbx = PropsDir + "/RifleTaco.fbx";
-            cue.normalModel = normalModel;
-            if (AssetDatabase.LoadAssetAtPath<GameObject>(fbx) == null) return;
-            var rifle = Model(fbx, "RifleTaco", cue.transform);
-            var laser = new GameObject("Laser");
-            laser.transform.SetParent(rifle.transform, false);
-            var lr = laser.AddComponent<LineRenderer>();
-            lr.sharedMaterial = SpriteMat("Laser", new Color(1f, 0.2f, 0.15f, 0.9f));
-            var rl = laser.AddComponent<RifleLaser>();
-            var dot = Light("PuntoLaser", laser.transform, LightType.Point, Vector3.zero, new Color(1f, 0.15f, 0.1f), 0.6f, 0.25f, LightShadows.None);
-            rl.dot = dot;
-            rifle.SetActive(false);
-            cue.rifleModel = rifle;
         }
 
         // ------------------------------------------------------------------ Audio real (Assets/_Billar/Audio)
@@ -234,13 +189,69 @@ namespace Billar.EditorTools
             audio.backgroundMusic = LoadAudio(MusicClip, 0.45f);
             audio.ambience = LoadAudio(AmbienceClip, 0.4f);
             audio.ambienceVolume = ambienceVolume;
+            audio.bank = BuildSoundBank();
+        }
+
+        private const string SfxDir = AudioDir + "/SFX";
+        private const string SoundBankPath = Root + "/Data/SoundBank.asset";
+
+        /// <summary>Rellena el SoundBank con los WAV de Audio/SFX/&lt;Evento&gt;/ (origen y licencias en Audio/FUENTES.md).</summary>
+        public static SoundBank BuildSoundBank()
+        {
+            var bank = AssetDatabase.LoadAssetAtPath<SoundBank>(SoundBankPath);
+            if (bank == null)
+            {
+                bank = ScriptableObject.CreateInstance<SoundBank>();
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(SoundBankPath));
+                AssetDatabase.CreateAsset(bank, SoundBankPath);
+            }
+            bank.bolas = Sfx("Bolas"); bank.banda = Sfx("Banda"); bank.tronera = Sfx("Tronera"); bank.taco = Sfx("Taco");
+            bank.rodar = One(Sfx("Rodar", true));
+            bank.tope = Sfx("Tope"); bank.hielo = Sfx("Hielo"); bank.portal = Sfx("Portal"); bank.motor = Sfx("Motor");
+            bank.choque = Sfx("Choque"); bank.cascotes = Sfx("Cascotes");
+            bank.derrape = Sfx("Derrape"); bank.turbo = Sfx("Turbo"); bank.claxon = Sfx("Claxon"); bank.rc = One(Sfx("RC"));   // bucle corto: en memoria (lo suenan tres coches a la vez)
+            bank.falta = Sfx("Falta"); bank.aplausos = Sfx("Aplausos"); bank.oooh = Sfx("Oooh");
+            bank.victoria = One(Sfx("Victoria")); bank.derrota = One(Sfx("Derrota"));
+            bank.uiMover = Sfx("UiMover"); bank.uiAceptar = Sfx("UiAceptar"); bank.voz = Sfx("Voz");
+            EditorUtility.SetDirty(bank);
+            AssetDatabase.SaveAssets();
+            return bank;
+        }
+
+        private static AudioClip One(AudioClip[] clips) => clips.Length > 0 ? clips[0] : null;
+
+        /// <summary>Clips de un evento. Cortos: Vorbis comprimido en memoria; bucles largos: streaming.</summary>
+        private static AudioClip[] Sfx(string evento, bool loop = false)
+        {
+            string dir = SfxDir + "/" + evento;
+            if (!AssetDatabase.IsValidFolder(dir)) { Debug.LogWarning("[Billar] No hay sonidos en " + dir); return new AudioClip[0]; }
+            var list = new System.Collections.Generic.List<AudioClip>();
+            foreach (var g in AssetDatabase.FindAssets("t:AudioClip", new[] { dir }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(g);
+                var imp = (AudioImporter)AssetImporter.GetAtPath(path);
+                var s = imp.defaultSampleSettings;
+                var load = loop ? AudioClipLoadType.Streaming : AudioClipLoadType.CompressedInMemory;
+                if (s.loadType != load || s.compressionFormat != AudioCompressionFormat.Vorbis || !imp.forceToMono)
+                {
+                    s.loadType = load;
+                    s.compressionFormat = AudioCompressionFormat.Vorbis;
+                    s.quality = 0.6f;
+                    imp.defaultSampleSettings = s;
+                    imp.forceToMono = true;
+                    imp.SaveAndReimport();
+                }
+                list.Add(AssetDatabase.LoadAssetAtPath<AudioClip>(path));
+            }
+            list.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            return list.ToArray();
         }
 
         /// <summary>Vorbis en streaming (poca memoria en el Quest).</summary>
         private static AudioClip LoadAudio(string path, float quality)
         {
             var imp = AssetImporter.GetAtPath(path) as AudioImporter;
-            if (imp == null) { Debug.LogWarning("[Billar] Falta " + path + "; se usará el sonido generado."); return null; }
+            if (imp == null) { Debug.LogWarning("[Billar] Falta " + path + "; ese sonido quedará en silencio."); return null; }
             var s = imp.defaultSampleSettings;
             if (s.loadType != AudioClipLoadType.Streaming || s.compressionFormat != AudioCompressionFormat.Vorbis || !Mathf.Approximately(s.quality, quality))
             {

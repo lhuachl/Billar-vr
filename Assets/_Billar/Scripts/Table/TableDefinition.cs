@@ -63,6 +63,10 @@ namespace Billar
         [Tooltip("Tiene topes de goma (la rareza Pinball solo funciona con topes)")]
         public bool bumpers;
 
+        [Header("Circuito")]
+        [Tooltip("Bucle cerrado por el centro de la pista (local, x/z) que siguen los coches teledirigidos")]
+        public Vector2[] raceLine = new Vector2[0];
+
         [Header("Zonas estampadas (minigolf)")]
         public Ellipse[] water = new Ellipse[0];
         public Ellipse[] sand = new Ellipse[0];

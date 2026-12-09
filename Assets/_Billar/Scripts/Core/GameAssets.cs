@@ -18,6 +18,10 @@ namespace Billar
         public GameObject armadilloBall;
         public GameObject iceBlock;
         public GameObject portalEffect;
+        [Tooltip("Coche teledirigido (Gran Final): el modelo con su colisión; la rareza le pone el color")]
+        public GameObject rcCar;
+        [Tooltip("Mando de los coches teledirigidos (en la mano de Kanjo)")]
+        public GameObject rcRemote;
 
         [Header("Desafíos")]
         public ChallengeDefinition[] challenges = new ChallengeDefinition[0];

@@ -92,7 +92,7 @@ namespace Billar.EditorTools
             }
 
             def.prefab = SavePrefab(root, $"{PrefabDir}/Mesas/{def.name}.prefab");
-            def.bumpers = def.name == TableImporter.Circular;
+            def.bumpers = def.name == TableImporter.Circular || def.name == TableImporter.Circuito;   // topes / pilas de neumáticos
             EditorUtility.SetDirty(def);
             Debug.Log($"[Billar] Mesa {def.name}: {segments} tramos de banda, {def.pockets.Length} troneras, {obstacles} obstáculos.");
         }

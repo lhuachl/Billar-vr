@@ -8,6 +8,9 @@ namespace Billar
     {
         public TMP_Text text;
         public CanvasGroup group;
+        [Tooltip("Lo que entra deslizando desde abajo al aparecer (opcional)")]
+        public RectTransform body;
+        public float slidePixels = 18f;
         public float distance = 1.1f;
         public float heightOffset = -0.12f;
 
@@ -43,6 +46,7 @@ namespace Billar
             if (head == null && Camera.main != null) head = Camera.main.transform;
             float target = Time.unscaledTime < hideAt ? 1f : 0f;
             group.alpha = Mathf.MoveTowards(group.alpha, target, Time.unscaledDeltaTime * 4f);
+            if (body != null) { float e = 1f - Mathf.Pow(1f - group.alpha, 3f); body.anchoredPosition = new Vector2(0f, -slidePixels * (1f - e)); }
             if (group.alpha <= 0f || head == null) return;
             // Seguimiento perezoso: solo se recoloca si te giras bastante.
             Vector3 fwd = head.forward; fwd.y = 0; fwd.Normalize();

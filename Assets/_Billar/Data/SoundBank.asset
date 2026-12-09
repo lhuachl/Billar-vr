@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 645211e52d5e6074e8403ec624720f36, type: 3}
+  m_Name: SoundBank
+  m_EditorClassIdentifier: Billar::Billar.SoundBank
+  bolas:
+  - {fileID: 8300000, guid: 7dca4ed9cd5ee9f4bb01e3fade8447bb, type: 3}
+  - {fileID: 8300000, guid: c83cc2dff46488146ad8a39a2c5598b7, type: 3}
+  - {fileID: 8300000, guid: 2e7e1afdc6f78094f8da02d263e20cfd, type: 3}
+  - {fileID: 8300000, guid: 99b4e440e87edd84fb59f739d4ff7ed5, type: 3}
+  - {fileID: 8300000, guid: 268a0c07b24904145b5ed1cd52eb158d, type: 3}
+  - {fileID: 8300000, guid: bf2dd7c213ef96449812efb447ad5ee1, type: 3}
+  banda:
+  - {fileID: 8300000, guid: 2ca6371483b65e04ea008b3244c83b1e, type: 3}
+  - {fileID: 8300000, guid: afba3fde1b1171d4cb79db85357d7a5c, type: 3}
+  - {fileID: 8300000, guid: 2fd40e0e697ad9946b0ad45e95a88ffb, type: 3}
+  - {fileID: 8300000, guid: d99d0b62ad3083d479caf830bc299565, type: 3}
+  tronera:
+  - {fileID: 8300000, guid: 0140de9f9c4de8b4195dd4bf5ef46b76, type: 3}
+  - {fileID: 8300000, guid: 0ce00c5992b1e684db2cd0044748f73c, type: 3}
+  - {fileID: 8300000, guid: cebacef5773927b499c62a5ddae872e5, type: 3}
+  taco:
+  - {fileID: 8300000, guid: bb75611d26b2e5048a8f58babe8ba8b5, type: 3}
+  - {fileID: 8300000, guid: 40baa2a0722aacd4d95a5b80abc51b61, type: 3}
+  - {fileID: 8300000, guid: 90852d75f4c347f49b3841d25051a887, type: 3}
+  rodar: {fileID: 8300000, guid: 49b72d9e9e7630f479819bc5b51d4d2f, type: 3}
+  tope:
+  - {fileID: 8300000, guid: e4328c3fa9b7849439af70809e733e3d, type: 3}
+  hielo:
+  - {fileID: 8300000, guid: 6c52d2f812a2d2643ab498dfb5121b35, type: 3}
+  - {fileID: 8300000, guid: 6e9c61ef029548e4fa379e6aeb9aac9d, type: 3}
+  portal:
+  - {fileID: 8300000, guid: 0cf5b459c2b8738458fa34fd5429683e, type: 3}
+  motor:
+  - {fileID: 8300000, guid: e8e6330823f718e48aeb2ddbd82d8555, type: 3}
+  choque:
+  - {fileID: 8300000, guid: 35f4f068f515a72429353967a8817ffd, type: 3}
+  cascotes:
+  - {fileID: 8300000, guid: 04b3fa38ebd6d304f93b4193b2df8a81, type: 3}
+  derrape: []
+  turbo: []
+  claxon: []
+  rc: {fileID: 0}
+  falta:
+  - {fileID: 8300000, guid: 3feb3ec01a9978648be38e5255d6be85, type: 3}
+  aplausos:
+  - {fileID: 8300000, guid: e3d42a67d9875824a9f37c1829c027e2, type: 3}
+  - {fileID: 8300000, guid: 4be1240ab2c3b7643a8ebd94ee4956b4, type: 3}
+  oooh:
+  - {fileID: 8300000, guid: 04ee4f09a6329ca42b7a8bed0725a407, type: 3}
+  victoria: {fileID: 8300000, guid: 6e43cf7339b566949b4035adc43054ca, type: 3}
+  derrota: {fileID: 8300000, guid: 7a51dea38b865794287fc3dea1d405da, type: 3}
+  uiMover:
+  - {fileID: 8300000, guid: 0998a6f583334654098868346ce5c8c4, type: 3}
+  uiAceptar:
+  - {fileID: 8300000, guid: eb61129584fd1ef4fa469467a380e0b2, type: 3}
+  voz:
+  - {fileID: 8300000, guid: 048a525db4ade054fb4a84eb26e20dff, type: 3}
+  - {fileID: 8300000, guid: 7944fa60b3441b74a8b6e37d61013f3c, type: 3}
+  - {fileID: 8300000, guid: 2a553a824e33fea47a796b7a84f87050, type: 3}
+  - {fileID: 8300000, guid: 59e339ade78eaa04d8924192ebc1bc94, type: 3}
+  - {fileID: 8300000, guid: c12c96059f4be7f45a14c2f9ee84295d, type: 3}
+  - {fileID: 8300000, guid: abc717ab31ae0e54abd68b8c0cefc390, type: 3}
+  - {fileID: 8300000, guid: 82aa62aa4c7405248832a2bbce4724ed, type: 3}
+  - {fileID: 8300000, guid: 27b4cdb704eda174aabe08d27b60d642, type: 3}
+  - {fileID: 8300000, guid: 61e98c1415ff3ce4da086787572fa8a5, type: 3}
+  - {fileID: 8300000, guid: 3ea69d12efa097b41b3fa237c64448ed, type: 3}

@@ -15,6 +15,8 @@ namespace Billar
         public TMP_Text gameOverStars;
         public TurnManager turns;
         public float distance = 0.62f;
+        public Color winColor = new Color32(0xF3, 0xEB, 0xD8, 255);
+        public Color loseColor = new Color32(0xE8, 0xB9, 0x2F, 255);
         /// <summary>Créditos (se ven al ganar la Gran Final).</summary>
         public CreditsRoll credits;
 
@@ -71,29 +73,18 @@ namespace Billar
             pausePanel.gameObject.SetActive(false);
         }
 
-        public static string StarText(int stars) => new string('★', stars) + new string('☆', 3 - stars);
-
-        public void ShowGameOver(GameRules rules, string detail, int stars, bool improved, LevelDefinition next, bool twoPlayers)
+        public void ShowGameOver(GameRules rules, string detail, int stars, bool improved, LevelDefinition next)
         {
             if (Paused) Resume();
             nextLevel = next;
             nextAction = null;
             bool won = rules.Winner == 0;
-            if (twoPlayers)
-            {
-                gameOverTitle.text = "¡GANA " + rules.Names[rules.Winner].ToUpper() + "!";
-                gameOverTitle.color = new Color(1f, 0.85f, 0.3f);
-                gameOverStars.text = "";
-            }
-            else
-            {
-                gameOverTitle.text = won ? "¡GANASTE!" : "PERDISTE";
-                gameOverTitle.color = won ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.4f, 0.35f);
-                gameOverStars.text = won ? StarText(stars) + (improved ? "   ¡Nueva marca!" : "") : "";
-            }
+            gameOverTitle.text = won ? "¡GANASTE!" : "PERDISTE";
+            gameOverTitle.color = won ? winColor : loseColor;
+            gameOverStars.text = won ? UiGlyphs.Stars(stars) + (improved ? "   ¡Nueva marca!" : "") : "";
             gameOverDetail.text = detail;
             // Campeón: se ha ganado el último nivel de la campaña.
-            champion = won && !twoPlayers && turns != null && turns.mode == GameMode.Campaign && turns.level != null && turns.level.next == null;
+            champion = won && turns != null && turns.mode == GameMode.Campaign && turns.level != null && turns.level.next == null;
             if (champion)
             {
                 gameOverTitle.text = "¡CAMPEÓN!";
@@ -101,7 +92,7 @@ namespace Billar
             }
             gameOverPanel.items[1].disabled = next == null && !(champion && credits != null);
             gameOverPanel.SetLabel(1, champion ? "Ver créditos" : next != null ? "Siguiente: " + next.title : "Siguiente nivel");
-            gameOverPanel.SetLabel(0, twoPlayers ? "Otra partida" : "Revancha");
+            gameOverPanel.SetLabel(0, "Revancha");
             PlaceInFront(gameOverPanel.transform);
             gameOverPanel.gameObject.SetActive(true);
         }
@@ -114,8 +105,8 @@ namespace Billar
             champion = false;
             nextAction = next;
             gameOverTitle.text = won ? "¡DESAFÍO SUPERADO!" : "DESAFÍO FALLIDO";
-            gameOverTitle.color = won ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.4f, 0.35f);
-            gameOverStars.text = won ? StarText(stars) + (improved ? "   ¡Nueva marca!" : "") : "";
+            gameOverTitle.color = won ? winColor : loseColor;
+            gameOverStars.text = won ? UiGlyphs.Stars(stars) + (improved ? "   ¡Nueva marca!" : "") : "";
             gameOverDetail.text = detail;
             gameOverPanel.items[1].disabled = next == null;
             gameOverPanel.SetLabel(1, nextLabel);

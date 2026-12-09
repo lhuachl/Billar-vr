@@ -13,8 +13,8 @@ namespace Billar
         public TMP_Text messageLine;
         public TMP_Text difficultyLine;
 
-        private static readonly Color Active = new Color(1f, 0.85f, 0.35f);
-        private static readonly Color Idle = new Color(0.75f, 0.75f, 0.75f);
+        private static readonly Color Active = new Color32(0xE8, 0xB9, 0x2F, 255);
+        private static readonly Color Idle = new Color(0.86f, 0.85f, 0.81f);
 
         /// <summary>Texto de la última línea (rival y dificultad, o el modo de juego).</summary>
         public string footer;

@@ -14,7 +14,7 @@ namespace Billar
 
     /// <summary>
     /// Orquesta la partida: turno del jugador o de la IA → bolas en movimiento → evaluar reglas → rarezas → siguiente turno.
-    /// El modo (campaña, partida rápida, 2 jugadores, práctica) lo fija el MatchBootstrap antes de empezar.
+    /// El modo (campaña, partida rápida, práctica, desafío) lo fija el MatchBootstrap antes de empezar.
     /// </summary>
     public sealed class TurnManager : MonoBehaviour
     {
@@ -71,10 +71,6 @@ namespace Billar
             {
                 case GameMode.Practice:
                     Rules = new FreePlayRules();
-                    isAI = new[] { false, false };
-                    break;
-                case GameMode.TwoPlayers:
-                    Rules = new EightBallRules(0, new[] { "Jugador 1", "Jugador 2" });
                     isAI = new[] { false, false };
                     break;
                 case GameMode.Challenge when challenge != null:
@@ -134,10 +130,7 @@ namespace Billar
                 }
                 else
                 {
-                    Current = State.PlacingCueBall;
-                    placer.Begin(StartPlayerAim);
-                    toast.Show((mode == GameMode.TwoPlayers ? Rules.Names[p] + ": bola en mano. " : "Bola en mano: ") +
-                               "mueve la blanca con el joystick y pulsa el gatillo para colocarla");
+                    BeginPlacing(null);
                 }
                 yield break;
             }
@@ -146,12 +139,27 @@ namespace Billar
             else StartPlayerAim();
         }
 
+        /// <summary>Bola en mano del jugador: colocar la blanca y, después, apuntar (B vuelve a colocarla).</summary>
+        private void BeginPlacing(Vector3? start)
+        {
+            Current = State.PlacingCueBall;
+            placer.Begin(AimAfterPlacing, start);
+            toast.Show("Bola en mano: mueve la blanca con el joystick y pulsa el gatillo para colocarla");
+        }
+
+        private void AimAfterPlacing()
+        {
+            StartPlayerAim();
+            Vector3 placedAt = balls.Cue.transform.position;
+            player.onBack = () => BeginPlacing(placedAt);
+            toast.Show("Blanca colocada. Apunta y mantén el gatillo para golpear · B: recolocar", 4f);
+        }
+
         private void StartPlayerAim()
         {
             Current = State.PlayerAiming;
             player.BeginAiming(InitialYaw(Rules.CurrentPlayer));
-            if (mode == GameMode.TwoPlayers && ShotsPlayed > 0) toast.Show(Rules.TurnOf(Rules.CurrentPlayer) + " (pásale el casco)", 2.5f);
-            else if (ShotsPlayed == 0 && mode == GameMode.Campaign && (level == null || level.number <= 1))
+            if (ShotsPlayed == 0 && mode == GameMode.Campaign && (level == null || level.number <= 1))
                 toast.Show("Joystick derecho: apuntar · Mantén el gatillo: potencia · Suelta: golpear", 4.5f);
         }
 
@@ -162,7 +170,8 @@ namespace Billar
             ai.TakeTurn(Rules.TargetBalls(p), Rules.IsBreak, OnShotFired);
         }
 
-        private void WatchFromSide()
+        /// <summary>Lleva al jugador a la vista libre desde el lateral (para ver jugar al rival o una escena).</summary>
+        public void WatchFromSide()
         {
             if (DebugAiVsAi || aiVsAi) return;
             view.EnterFreeView(TableViewRig.YawOf(-view.table.transform.forward));
@@ -230,7 +239,7 @@ namespace Billar
             {
                 Current = State.GameOver;
                 MatchEnded?.Invoke(outcome.winner);
-                bool celebrate = outcome.winner == 0 || mode == GameMode.TwoPlayers;
+                bool celebrate = outcome.winner == 0;
                 JukeboxMusic.Instance?.PlayResult(celebrate);
                 if (celebrate) { Confetti.Burst(balls.table.Center, confettiMaterial); sfx?.PlayApplause(0.85f); }
                 else sfx?.PlayOoh();
@@ -264,11 +273,11 @@ namespace Billar
                 return;
             }
             bool won = outcome.winner == 0;
-            int stars = mode == GameMode.TwoPlayers ? 0 : StarsFor(won, Fouls[0]);
+            int stars = StarsFor(won, Fouls[0]);
             bool improved = false;
             if (mode == GameMode.Campaign && level != null) improved = SaveSystem.RecordLevel(level, stars);
             bool hasNext = mode == GameMode.Campaign && level != null && level.next != null && won;
-            pause.ShowGameOver(Rules, outcome.message, stars, improved, hasNext ? level.next : null, mode == GameMode.TwoPlayers);
+            pause.ShowGameOver(Rules, outcome.message, stars, improved, hasNext ? level.next : null);
         }
 
         /// <summary>Práctica: vuelve a poner las 15 bolas en triángulo.</summary>

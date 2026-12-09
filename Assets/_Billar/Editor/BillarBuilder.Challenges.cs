@@ -7,7 +7,8 @@ namespace Billar.EditorTools
 {
     /// <summary>
     /// Los desafíos (Data/Desafios): bolas colocadas a mano en coordenadas locales de cada mesa.
-    /// Mesas: [0] normal 2.24×1.12 · [1] circular r≈1.08 con topes · [2] estrella · [3] minigolf 2.8×1.4.
+    /// Mesas: [0] normal 2.24×1.12 · [1] circular r≈1.08 con topes · [2] estrella · [3] minigolf 2.8×1.4 ·
+    /// [4] circuito (estadio 2.9×1.5, isla central |x|≤0.85, |z|≤0.15; rectas en z = ±0.45).
     /// </summary>
     public static partial class BillarBuilder
     {
@@ -16,7 +17,7 @@ namespace Billar.EditorTools
         private static ChallengeDefinition[] BuildChallenges(TableDefinition[] t)
         {
             EnsureFolder(ChallengeDir);
-            TableDefinition normal = t[0], circ = t[1], star = t[2], golf = t[3];
+            TableDefinition normal = t[0], circ = t[1], star = t[2], golf = t[3], track = t[4];
             var none = new ModifierKind[0];
             var list = new System.Collections.Generic.List<ChallengeDefinition>
             {
@@ -67,6 +68,12 @@ namespace Billar.EditorTools
                     new Vector2(0.2f, 0f), new[] { new S(8, 0.9f, 0.45f) }, new[] { 8 }, c => { c.pocket = 0; c.par = 1; c.maxShots = 1; }),
                 Ch("tronco", "Golpe de tronco", "Mete la 11 haciendo que rebote antes en una banda o un obstáculo.", Venue.Bar, golf, none,
                     new Vector2(-0.6f, -0.1f), new[] { new S(11, -1.0f, 0.48f) }, new[] { 11 }, c => { c.minCushions = 1; c.par = 2; }),
+
+                // ---------------- Circuito nocturno
+                Ch("chicane", "Chicane", "La 4 está en la otra recta: rodea la isla por la curva y métela.", Venue.BarNoche, track, none,
+                    new Vector2(0.5f, 0.45f), new[] { new S(4, -0.45f, -0.5f) }, new[] { 4 }, c => { c.minCushions = 1; c.par = 2; }),
+                Ch("nitro_recta", "Nitro en la recta", "Con nitro la blanca sale disparada. Mete la 9 sin pasarte.", Venue.BarNoche, track, new[] { ModifierKind.Nitro },
+                    new Vector2(-0.7f, -0.45f), new[] { new S(9, 0.25f, -0.55f), new S(1, 0.6f, -0.3f) }, new[] { 9 }, c => c.par = 1),
             };
             return list.ToArray();
         }

@@ -47,7 +47,7 @@ namespace Billar
 
             // --- Rival ---
             Transform figure = null;
-            bool hasRival = Mode != GameMode.TwoPlayers && Mode != GameMode.Practice && Mode != GameMode.Challenge;
+            bool hasRival = Mode != GameMode.Practice && Mode != GameMode.Challenge;
             if (hasRival && Level.rival != null && Level.rival.prefab != null)
             {
                 Rival = Instantiate(Level.rival.prefab, rivalAnchor.position, rivalAnchor.rotation);
@@ -58,7 +58,6 @@ namespace Billar
             }
             ai.Setup(Table, figure);
             ai.difficultyOverride = Level.useOptionsDifficulty ? (Difficulty?)null : Level.difficulty;
-            ai.rifleCue = hasRival && Level.rival != null && Level.rival.rifleCue;
 
             // --- Rarezas ---
             var mods = new List<LevelModifier>();
@@ -74,6 +73,8 @@ namespace Billar
             {
                 var entrance = FindAnyObjectByType<KanjoEntrance>(FindObjectsInactive.Include);
                 if (entrance != null) { entrance.Init(Rival); mods.Insert(0, entrance); }
+                var crew = FindAnyObjectByType<KanjoCrew>(FindObjectsInactive.Include);
+                if (crew != null) { crew.Init(Rival); mods.Insert(entrance != null ? 1 : 0, crew); }
             }
             turns.modifiers = mods.ToArray();
             turns.mode = Mode;
@@ -86,12 +87,11 @@ namespace Billar
 
             // --- Escenario y textos ---
             if (lighting != null) lighting.Apply(Level.venue);
-            JukeboxMusic.Request(JukeboxMusic.For(Level.venue));
             turns.confettiMaterial = assets.markerMaterial;
             foreach (var b in boards)
             {
                 if (b == null) continue;
-                b.SetTitle(Mode == GameMode.Practice ? "PRÁCTICA" : Mode == GameMode.TwoPlayers ? "2 JUGADORES" : Level.boardTitle);
+                b.SetTitle(Mode == GameMode.Practice ? "PRÁCTICA" : Level.boardTitle);
                 b.footer = Footer();
             }
         }
@@ -101,7 +101,6 @@ namespace Billar
             switch (Mode)
             {
                 case GameMode.Practice: return "Práctica libre en la mesa " + Table.definition.displayName.ToLower() + ". Pausa → Recolocar triángulo cuando quieras.";
-                case GameMode.TwoPlayers: return "Partida a 2 jugadores: saca el Jugador 1. Pasaos el casco en cada turno.";
                 default:
                     // Tarjeta del rival: nombre y lema debajo del saludo del nivel.
                     if (Level.rival != null && !string.IsNullOrEmpty(Level.rival.tagline))
@@ -115,7 +114,6 @@ namespace Billar
             switch (Mode)
             {
                 case GameMode.Practice: return "Práctica libre";
-                case GameMode.TwoPlayers: return "2 jugadores · mesa " + Table.definition.displayName.ToLower();
                 case GameMode.Challenge: return "Desafío " + (MatchSetup.Challenge + 1) + " de " + MatchSetup.Challenges.Length + " · mesa " + Table.definition.displayName.ToLower();
                 case GameMode.Quick: return "Partida rápida" + (Level.rival != null ? " · " + Level.rival.displayName : "");
                 default:

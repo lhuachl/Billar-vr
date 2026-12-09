@@ -50,6 +50,7 @@ MonoBehaviour:
   footSpot: {x: 0.7, y: 0}
   rackDirection: {x: 1, y: 0}
   bumpers: 0
+  raceLine: []
   water:
   - center: {x: 1, y: -0.4}
     semiAxes: {x: 0.22, y: 0.15}

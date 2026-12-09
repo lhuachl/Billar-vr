@@ -12,6 +12,9 @@ namespace Billar
         /// <summary>Nombre para mostrar (partida rápida, modo caos).</summary>
         public virtual string DisplayName => GetType().Name;
 
+        /// <summary>Qué hace, en una frase corta (el modo caos la enseña al activarla). Puede ser null.</summary>
+        public virtual string Hint => null;
+
         public virtual void OnMatchStart(TurnManager turns) { }
 
         public virtual void OnMatchEnd(TurnManager turns) { }

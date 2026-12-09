@@ -9,8 +9,6 @@ namespace Billar
         public string displayName = "Rival";
         [TextArea] public string tagline;
         public GameObject prefab;
-        /// <summary>Juega con el rifle-taco láser en vez de un taco normal.</summary>
-        public bool rifleCue;
         [Tooltip("Tono de la voz de galimatías (1 = normal)")]
         public float voicePitch = 1f;
         [Tooltip("Velocidad de la voz (sílabas por segundo)")]

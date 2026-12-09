@@ -34,6 +34,8 @@ MonoBehaviour:
   armadilloBall: {fileID: 5305606295560913597, guid: 73165a75bc759e34385f07f333a9dd28, type: 3}
   iceBlock: {fileID: 624724148193784639, guid: 13b6e017067a42b429ed930dc9e72172, type: 3}
   portalEffect: {fileID: 0}
+  rcCar: {fileID: 0}
+  rcRemote: {fileID: 0}
   challenges:
   - {fileID: 11400000, guid: 2dfd7894846a3f94ca904c7253753145, type: 2}
   - {fileID: 11400000, guid: 2f2b2c18bedddd04cb80e83c23f57328, type: 2}

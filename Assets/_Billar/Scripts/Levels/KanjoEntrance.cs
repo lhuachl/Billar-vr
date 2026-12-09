@@ -5,7 +5,8 @@ namespace Billar
 {
     /// <summary>
     /// Escena de entrada de «La Gran Final»: se oye un motor, el deportivo de Kanjo revienta la pared del bar,
-    /// los cascotes salen volando y el coche frena derrapando dentro del bar. Después baja Kanjo.
+    /// los cascotes salen volando y el coche frena derrapando dentro del bar. Después baja Kanjo y, mientras
+    /// camina hacia la mesa, entra el resto de su banda (<see cref="KanjoCrew"/>).
     /// Se monta como rareza (la ejecuta el primer BeforeTurn) cuando el escenario es el bar destrozado.
     /// </summary>
     public sealed class KanjoEntrance : LevelModifier
@@ -19,6 +20,7 @@ namespace Billar
         public Transform[] debris = new Transform[0];
         public Light headlights;
         public ParticleSystem dust;
+        public KanjoCrew crew;
         public float driveSeconds = 0.9f;
         public float startDistance = 7f;
 
@@ -87,7 +89,9 @@ namespace Billar
             }
             car.SetPositionAndRotation(parkedPos, parkedRot);
             audio?.PlayCushion(parkedPos, 6f);
+            audio?.PlayDrift(parkedPos);
             yield return new WaitForSeconds(1.0f);
+            if (crew != null) StartCoroutine(crew.Arrive());
 
             // Baja Kanjo junto a la puerta del conductor.
             if (rival != null)
@@ -104,7 +108,7 @@ namespace Billar
                 if (rc != null)
                 {
                     rc.Play("Walk", true);
-                    rc.Say("¿Esto es el torneo? Perdón por la pared.", 3.5f);
+                    rc.Say("¿Esto es el torneo? Perdón por la pared. Vengo con los chicos.", 3.5f);
                 }
                 float dist = Vector3.Distance(door, anchor);
                 for (float d = 0; d < dist; d += 1.3f * Time.deltaTime)
@@ -115,7 +119,7 @@ namespace Billar
                 rival.transform.SetPositionAndRotation(anchor, anchorRot);
                 if (rc != null) rc.Play("Idle", true);
             }
-            turns.toast.Show("LA GRAN FINAL: Kanjo «Night 01». Caos total: cada turno, una rareza.", 3.5f);
+            turns.toast.Show("LA GRAN FINAL: Kanjo «Night 01» y su banda han tomado el bar. Caos total: cada turno, una rareza.", 4f);
             yield return new WaitForSeconds(2f);
         }
 

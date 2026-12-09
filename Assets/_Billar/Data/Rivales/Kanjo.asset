@@ -15,7 +15,6 @@ MonoBehaviour:
   displayName: "Kanjo \xABNight 01\xBB"
   tagline: Piloto callejero. Aparca donde quiere. Incluso dentro del bar.
   prefab: {fileID: 126753109945289117, guid: a7441722731d059488933eadcb53b303, type: 3}
-  rifleCue: 1
   voicePitch: 0.85
   voiceRate: 10
   intro:
