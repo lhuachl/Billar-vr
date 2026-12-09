@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae5ff3f70c69e4c4a976d5d64d061dd5, type: 3}
+  m_Name: TexGolfista
+  m_EditorClassIdentifier: Billar::Billar.RivalProfile
+  displayName: Tex Golfista
+  tagline: "Tex ha descubierto el golf. Nadie sabe por qu\xE9."
+  prefab: {fileID: 3715664819804481410, guid: 4ba6b2c3f15b65c459ce678ce301bdfd, type: 3}
+  rifleCue: 0
+  voicePitch: 1.05
+  voiceRate: 8.5
+  intro:
+  - "\xBFBillar? Hoy es noche de golf, forastero. \xA1Fore!"
+  - Par 3. Molino incluido.
+  goodShot:
+  - "\xA1Hoyo en uno!"
+  - "\xA1Birdie!"
+  - Swing perfecto.
+  miss:
+  - Bogey...
+  - Se me ha metido arena en el taco.
+  foul:
+  - "Ese molino tiene algo contra m\xED."
+  - "\xA1El lago se ha movido!"
+  playerFoul:
+  - "Penalizaci\xF3n de un golpe, colega."
+  - Al agua patos.
+  playerGoodShot:
+  - Buen swing... para ser billar.
+  - "\xBFJuegas al golf? Se nota."
+  win:
+  - Par 3, victoria 1.
+  - Al hoyo 19 a celebrarlo.
+  lose:
+  - Me vuelvo al hoyo 19 a llorar.
+  - Ni el molino me ha ayudado.
+  weird:
+  - Cuidado con el faro, que no da propina.

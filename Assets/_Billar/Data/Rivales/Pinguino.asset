@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae5ff3f70c69e4c4a976d5d64d061dd5, type: 3}
+  m_Name: Pinguino
+  m_EditorClassIdentifier: Billar::Billar.RivalProfile
+  displayName: "Don Ping\xFCino"
+  tagline: "Campe\xF3n del Polo Norte. Juega con las aletas."
+  prefab: {fileID: 1182722472146895784, guid: 91b1cff632c0ebe40a40838edfd284a6, type: 3}
+  rifleCue: 0
+  voicePitch: 1.65
+  voiceRate: 11
+  intro:
+  - "Bienvenido al Polo. Aqu\xED se juega con hielo... y con aletas."
+  - "\xBFFr\xEDo? Esto es primavera."
+  goodShot:
+  - "\xA1Cuac! Digo... \xA1bien!"
+  - Deslizamiento perfecto.
+  - "\xA1Toma pescado!"
+  miss:
+  - "Las aletas no ayudan, \xBFvale?"
+  - Se me ha congelado el pulso.
+  foul:
+  - "Se me resbal\xF3 el taco. Es el hielo."
+  - "\xA1Eso no vale, me ha mirado la foca!"
+  playerFoul:
+  - "\xA1Bola en mano! Qu\xE9 fresquito."
+  - Je, je. Te has resbalado.
+  playerGoodShot:
+  - "Grrr... \xBFeso es legal en el Polo?"
+  - Hmpf. Suerte de principiante.
+  win:
+  - Vuelve cuando aprendas a deslizarte.
+  - "\xA1El Polo es m\xEDo!"
+  lose:
+  - Me voy a mi iceberg a llorar.
+  - Esto... esto no se lo cuentes al oso.
+  weird:
+  - La aurora dice que vas a perder.
+  - "Esa tronera est\xE1 dormida. Shhh."

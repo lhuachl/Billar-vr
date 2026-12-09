@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae5ff3f70c69e4c4a976d5d64d061dd5, type: 3}
+  m_Name: Tex
+  m_EditorClassIdentifier: Billar::Billar.RivalProfile
+  displayName: Tex el Vaquero
+  tagline: "Due\xF1o del bar y de todas las mesas del pueblo."
+  prefab: {fileID: 1796177161793188855, guid: 41f52aee29349f54491d4243e6441ed3, type: 3}
+  rifleCue: 0
+  voicePitch: 1
+  voiceRate: 8.5
+  intro:
+  - "\xA1Yee-haw! Este bar es m\xEDo, forastero."
+  - "\xBFT\xFA otra vez? Saca, que no tengo toda la noche."
+  goodShot:
+  - "\xA1Como en el viejo oeste!"
+  - "\xA1Directa al agujero, como mi primo Cletus!"
+  - "Eso es punter\xEDa de sheriff."
+  miss:
+  - Maldita sea...
+  - "El taco est\xE1 torcido. Seguro."
+  - "Esa bola me tiene man\xEDa."
+  foul:
+  - "\xA1Eso no cuenta, hab\xEDa una mosca!"
+  - "Ups. Hoy no es mi d\xEDa, compa\xF1ero."
+  playerFoul:
+  - "Je, je. Bola en mano, compa\xF1ero."
+  - En mi pueblo eso se paga con una ronda.
+  playerGoodShot:
+  - "No est\xE1 mal para un forastero."
+  - "\xBFHas hecho trampa? Dime que has hecho trampa."
+  win:
+  - Vuelve cuando sepas sujetar el taco.
+  - "Este pueblo es peque\xF1o para los dos... y gano yo."
+  lose:
+  - "Me has dejado m\xE1s seco que el desierto..."
+  - "Est\xE1 bien, est\xE1 bien. Invito yo."
+  weird:
+  - "\xBFEse armadillo es tuyo?"
+  - Las mesas redondas son cosa del demonio.

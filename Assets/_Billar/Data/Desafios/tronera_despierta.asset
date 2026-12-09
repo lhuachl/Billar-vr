@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8e2b5faf6e051b4fb77119d84435251, type: 3}
+  m_Name: tronera_despierta
+  m_EditorClassIdentifier: Billar::Billar.ChallengeDefinition
+  id: tronera_despierta
+  title: Tronera despierta
+  description: Solo las troneras encendidas se tragan bolas. Mete la 7.
+  venue: 3
+  table: {fileID: 11400000, guid: 2c285c71be083674a93cdcc079bad49b, type: 2}
+  modifiers: 04000000i
+  cue: {x: 0, y: -0.3}
+  balls:
+  - number: 7
+    pos: {x: 0, y: 0.25}
+  targets: 07000000i
+  pocket: -1
+  inOrder: 0
+  firstContact: -1
+  minCushions: 0
+  minBumpers: 0
+  needPortal: 0
+  needZone: 0
+  zoneCenter: {x: 0, y: 0}
+  zoneHalf: {x: 0.1, y: 0.05}
+  zoneName: "el t\xFAnel"
+  par: 2
+  maxShots: 0

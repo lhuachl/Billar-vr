@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a096b61be434fa74797a202ca35d9981, type: 3}
+  m_Name: Nivel01_ElBar
+  m_EditorClassIdentifier: Billar::Billar.LevelDefinition
+  id: nivel1
+  number: 1
+  title: El Bar
+  boardTitle: "BOLA 8 \xB7 EL BAR"
+  description: "Partida de bola 8 normal contra Tex, el due\xF1o del bar."
+  welcome: "\xA1Bienvenido a El Bar! Bola 8 contra Tex. Te toca sacar."
+  venue: 0
+  table: {fileID: 11400000, guid: e76b4596ed2bb4947a191d388e2a7a95, type: 2}
+  modifiers: 
+  rival: {fileID: 11400000, guid: 08ea4ea307b01b04686108cd1c10ec81, type: 2}
+  difficulty: 0
+  useOptionsDifficulty: 0
+  trophyName: Taco de madera
+  next: {fileID: 11400000, guid: a0fc87dcd09b15e4fb31fafd0d5f0bba, type: 2}

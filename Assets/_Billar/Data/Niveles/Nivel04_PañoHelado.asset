@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a096b61be434fa74797a202ca35d9981, type: 3}
+  m_Name: "Nivel04_Pa\xF1oHelado"
+  m_EditorClassIdentifier: Billar::Billar.LevelDefinition
+  id: nivel4
+  number: 4
+  title: "Pa\xF1o Helado"
+  boardTitle: "PA\xD1O HELADO"
+  description: "En el bar \xE1rtico el pa\xF1o casi no frena y, cada pocos turnos, una bola se congela."
+  welcome: "Nivel 4: bienvenido al Polo. El pa\xF1o est\xE1 helado y las bolas se congelan de vez en cuando."
+  venue: 2
+  table: {fileID: 11400000, guid: e76b4596ed2bb4947a191d388e2a7a95, type: 2}
+  modifiers: 0200000003000000i
+  rival: {fileID: 11400000, guid: d00391b4370195d4fb89c75285ddb2ea, type: 2}
+  difficulty: 1
+  useOptionsDifficulty: 0
+  trophyName: "Ping\xFCino de hielo"
+  next: {fileID: 11400000, guid: 1fe1f295b405f744b863a21c377f1e0b, type: 2}

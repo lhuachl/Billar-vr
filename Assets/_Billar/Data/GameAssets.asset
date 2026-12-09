@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a0a55762264527429468b37644f293e, type: 3}
+  m_Name: GameAssets
+  m_EditorClassIdentifier: Billar::Billar.GameAssets
+  campaign:
+  - {fileID: 11400000, guid: 46ed89c5424c31c4b8fc5922aa4dcaa1, type: 2}
+  - {fileID: 11400000, guid: a0fc87dcd09b15e4fb31fafd0d5f0bba, type: 2}
+  - {fileID: 11400000, guid: 3b0800cac6e766d4bb18526ffd52bdf6, type: 2}
+  - {fileID: 11400000, guid: 5c129e4002a53ed4c8ad7e05f7e836b5, type: 2}
+  - {fileID: 11400000, guid: 1fe1f295b405f744b863a21c377f1e0b, type: 2}
+  - {fileID: 11400000, guid: 47047006e38b02b48816fbac1cf6f286, type: 2}
+  - {fileID: 11400000, guid: 8c9d21c637209074e9866425a6e52b3a, type: 2}
+  tables:
+  - {fileID: 11400000, guid: e76b4596ed2bb4947a191d388e2a7a95, type: 2}
+  - {fileID: 11400000, guid: 0a462a1b7ef7f8e4783f884726e67154, type: 2}
+  - {fileID: 11400000, guid: 2c285c71be083674a93cdcc079bad49b, type: 2}
+  - {fileID: 11400000, guid: 926b86d192d907d418f272ce1bea3c07, type: 2}
+  rivals:
+  - {fileID: 11400000, guid: 08ea4ea307b01b04686108cd1c10ec81, type: 2}
+  - {fileID: 11400000, guid: fc1bba667b4f1dc4cbc97b4fb360ca41, type: 2}
+  - {fileID: 11400000, guid: d00391b4370195d4fb89c75285ddb2ea, type: 2}
+  - {fileID: 11400000, guid: 0e3824dfa9dc26340bcc3fc1e3f52b0b, type: 2}
+  armadilloWalker: {fileID: 1920143910667715975, guid: 2b18f54f606437a4199629bb641df238, type: 3}
+  armadilloBall: {fileID: 5305606295560913597, guid: 73165a75bc759e34385f07f333a9dd28, type: 3}
+  iceBlock: {fileID: 624724148193784639, guid: 13b6e017067a42b429ed930dc9e72172, type: 3}
+  portalEffect: {fileID: 0}
+  challenges:
+  - {fileID: 11400000, guid: 2dfd7894846a3f94ca904c7253753145, type: 2}
+  - {fileID: 11400000, guid: 2f2b2c18bedddd04cb80e83c23f57328, type: 2}
+  - {fileID: 11400000, guid: e31cfb539f7fc584299d7146c5bf9533, type: 2}
+  - {fileID: 11400000, guid: c2408a07bc3998e4988a8bbdbf57482a, type: 2}
+  - {fileID: 11400000, guid: f3ab69b4f97ff434cb929f54ff627e7e, type: 2}
+  - {fileID: 11400000, guid: f07c5169e3e66374e9154c8be55052dd, type: 2}
+  - {fileID: 11400000, guid: 6625e106780a6d043bf622e84818afa0, type: 2}
+  - {fileID: 11400000, guid: ba66c6bb79fb76e4a974c761880cf674, type: 2}
+  - {fileID: 11400000, guid: 5af18e8f51c056b498771f47d1f72407, type: 2}
+  - {fileID: 11400000, guid: 531666edf88c098478be4c092e6482b5, type: 2}
+  - {fileID: 11400000, guid: 60aefcebf5cf2554c82bb676d0c2c726, type: 2}
+  - {fileID: 11400000, guid: 3c98cbefad2769149aee2391239a8d00, type: 2}
+  - {fileID: 11400000, guid: 9f55a1cfae34b1b4f83be67e7b5b335d, type: 2}
+  - {fileID: 11400000, guid: 7568094b1e24544418d432e7c1e69068, type: 2}
+  - {fileID: 11400000, guid: ba3aeb0b941626c4a8fdb77757dac294, type: 2}
+  - {fileID: 11400000, guid: ec45629b0e777334eac027828c1af626, type: 2}
+  - {fileID: 11400000, guid: d69c2ce1625115245b499f68f92ce9e8, type: 2}
+  markerMaterial: {fileID: 2100000, guid: 4d99a6318585c854b91519f378932edf, type: 2}

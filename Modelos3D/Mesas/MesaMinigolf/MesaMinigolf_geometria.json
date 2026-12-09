@@ -1,0 +1,243 @@
+{
+  "descripcion": "Mesa minigolf (rectangular, 2.80 x 1.40). Origen en el suelo, centro de la mesa. Unity (x,z) = (-x_blender, -y_blender). Punto de cabeza en Unity x = -semiLargo/2.",
+  "alturaPano": 0.785,
+  "radioBola": 0.028575,
+  "zonaJuego": {
+    "forma": "rectangulo",
+    "semiLargo": 1.4,
+    "semiAncho": 0.7
+  },
+  "alturaNarizBanda": 0.036,
+  "troneras": [
+    {
+      "unity": [
+        1.4,
+        0.7
+      ],
+      "blender": [
+        -1.4,
+        -0.7
+      ],
+      "radio": 0.075,
+      "tipo": "esquina"
+    },
+    {
+      "unity": [
+        -1.4,
+        0.7
+      ],
+      "blender": [
+        1.4,
+        -0.7
+      ],
+      "radio": 0.075,
+      "tipo": "esquina"
+    },
+    {
+      "unity": [
+        1.4,
+        -0.7
+      ],
+      "blender": [
+        -1.4,
+        0.7
+      ],
+      "radio": 0.075,
+      "tipo": "esquina"
+    },
+    {
+      "unity": [
+        -1.4,
+        -0.7
+      ],
+      "blender": [
+        1.4,
+        0.7
+      ],
+      "radio": 0.075,
+      "tipo": "esquina"
+    },
+    {
+      "unity": [
+        -0.0,
+        0.744
+      ],
+      "blender": [
+        0.0,
+        -0.744
+      ],
+      "radio": 0.066,
+      "tipo": "lateral"
+    },
+    {
+      "unity": [
+        -0.0,
+        -0.744
+      ],
+      "blender": [
+        0.0,
+        0.744
+      ],
+      "radio": 0.066,
+      "tipo": "lateral"
+    }
+  ],
+  "obstaculos": [
+    {
+      "nombre": "Obstaculo_Molino",
+      "tipo": "caja_con_tunel",
+      "centro_unity": [
+        0,
+        0
+      ],
+      "semiTamano": [
+        0.15,
+        0.12
+      ],
+      "alto": 0.14,
+      "tunel": {
+        "eje": "x",
+        "semiAncho": 0.055,
+        "altoRecto": 0.035,
+        "altoArco": 0.09
+      }
+    },
+    {
+      "nombre": "Molino_Aspas",
+      "tipo": "aspas_giratorias",
+      "eje": "X local (Unity)",
+      "buje_unity": [
+        -0.175,
+        0.27,
+        0
+      ],
+      "largoAspa": 0.21,
+      "alturaMinimaSobrePano": 0.05
+    },
+    {
+      "nombre": "Obstaculo_Faro",
+      "tipo": "cilindro",
+      "centro_unity": [
+        1.0,
+        -0.4
+      ],
+      "radio": 0.085,
+      "alto": 0.3
+    },
+    {
+      "nombre": "Obstaculo_Tronco_1",
+      "tipo": "capsula",
+      "a_unity": [
+        -0.82,
+        0.46
+      ],
+      "b_unity": [
+        -0.4,
+        0.17
+      ],
+      "radio": 0.032
+    },
+    {
+      "nombre": "Obstaculo_Tronco_2",
+      "tipo": "capsula",
+      "a_unity": [
+        -0.82,
+        -0.46
+      ],
+      "b_unity": [
+        -0.4,
+        -0.17
+      ],
+      "radio": 0.032
+    },
+    {
+      "nombre": "Obstaculo_Rocas",
+      "tipo": "circulo",
+      "centro_unity": [
+        0.385,
+        0.42
+      ],
+      "radio": 0.12
+    }
+  ],
+  "zonasEstampadas": {
+    "agua": [
+      {
+        "centro_unity": [
+          1.0,
+          -0.4
+        ],
+        "semiejes": [
+          0.22,
+          0.15
+        ]
+      },
+      {
+        "centro_unity": [
+          0.8,
+          -0.47
+        ],
+        "semiejes": [
+          0.12,
+          0.09
+        ]
+      },
+      {
+        "centro_unity": [
+          1.12,
+          -0.3
+        ],
+        "semiejes": [
+          0.1,
+          0.08
+        ]
+      }
+    ],
+    "arena": [
+      [
+        {
+          "centro_unity": [
+            0.25,
+            -0.47
+          ],
+          "semiejes": [
+            0.17,
+            0.08
+          ]
+        },
+        {
+          "centro_unity": [
+            0.1,
+            -0.5
+          ],
+          "semiejes": [
+            0.09,
+            0.06
+          ]
+        }
+      ],
+      [
+        {
+          "centro_unity": [
+            -0.2,
+            0.5
+          ],
+          "semiejes": [
+            0.15,
+            0.075
+          ]
+        },
+        {
+          "centro_unity": [
+            -0.33,
+            0.47
+          ],
+          "semiejes": [
+            0.08,
+            0.05
+          ]
+        }
+      ]
+    ]
+  }
+}

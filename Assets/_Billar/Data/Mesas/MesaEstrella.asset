@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bab31b013dc11f45b792cb6aa579da4, type: 3}
+  m_Name: MesaEstrella
+  m_EditorClassIdentifier: Billar::Billar.TableDefinition
+  displayName: "Estrella m\xEDstica"
+  model: {fileID: 919132149155446097, guid: d3f0fa1e753e2024ca2d2dbc937465e4, type: 3}
+  prefab: {fileID: 7490222336780632, guid: 375034cdf0580514796b785572dd56c6, type: 3}
+  feltHeight: 0.785
+  shape: 2
+  halfLength: 1.1175
+  halfWidth: 0.5588
+  radius: 1.07
+  contour:
+  - {x: 0, y: -1.4}
+  - {x: 0.3879, y: -0.534}
+  - {x: 1.3315, y: -0.4326}
+  - {x: 0.6277, y: 0.204}
+  - {x: 0.8229, y: 1.1326}
+  - {x: 0, y: 0.66}
+  - {x: -0.8229, y: 1.1326}
+  - {x: -0.6277, y: 0.204}
+  - {x: -1.3315, y: -0.4326}
+  - {x: -0.3879, y: -0.534}
+  pockets:
+  - center: {x: 0, y: -1.325}
+    radius: 0.09
+    outward: {x: 0, y: -1}
+    entryLimit: 31.128632
+  - center: {x: 1.2601, y: -0.4094}
+    radius: 0.09
+    outward: {x: 0.9510662, y: -0.30898717}
+    entryLimit: 31.131714
+  - center: {x: 0.7788, y: 1.0719}
+    radius: 0.09
+    outward: {x: 0.5877998, y: 0.8090064}
+    entryLimit: 31.129776
+  - center: {x: -0.7788, y: 1.0719}
+    radius: 0.09
+    outward: {x: -0.5877998, y: 0.8090064}
+    entryLimit: 31.129776
+  - center: {x: -1.2601, y: -0.4094}
+    radius: 0.09
+    outward: {x: -0.9510662, y: -0.30898717}
+    entryLimit: 31.131714
+  headSpot: {x: 0, y: -0.55}
+  footSpot: {x: 0, y: 0.05}
+  rackDirection: {x: 0, y: 1}
+  bumpers: 0
+  water: []
+  sand: []
+  rollDecel: 0.16
+  sandDecelFactor: 9

@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bab31b013dc11f45b792cb6aa579da4, type: 3}
+  m_Name: MesaCircular
+  m_EditorClassIdentifier: Billar::Billar.TableDefinition
+  displayName: "Club ingl\xE9s"
+  model: {fileID: 919132149155446097, guid: a8c63a9ffadf9114a912abf8ac834b19, type: 3}
+  prefab: {fileID: 9092208748101616444, guid: 06ee8d2ba80818743a841e9495c4fc63, type: 3}
+  feltHeight: 0.785
+  shape: 1
+  halfLength: 1.1175
+  halfWidth: 0.5588
+  radius: 1.07
+  contour: []
+  pockets:
+  - center: {x: -1.082, y: 0}
+    radius: 0.07
+    outward: {x: -1, y: -0.000000003727286}
+    entryLimit: 58
+  - center: {x: -0.541, y: -0.937}
+    radius: 0.07
+    outward: {x: -0.50000006, y: -0.86602545}
+    entryLimit: 58
+  - center: {x: 0.541, y: -0.937}
+    radius: 0.07
+    outward: {x: 0.5, y: -0.86602545}
+    entryLimit: 58
+  - center: {x: 1.082, y: 0}
+    radius: 0.07
+    outward: {x: 1, y: -0.000000078273004}
+    entryLimit: 58
+  - center: {x: 0.541, y: 0.937}
+    radius: 0.07
+    outward: {x: 0.50000006, y: 0.86602545}
+    entryLimit: 58
+  - center: {x: -0.541, y: 0.937}
+    radius: 0.07
+    outward: {x: -0.50000006, y: 0.86602545}
+    entryLimit: 58
+  headSpot: {x: -0.35, y: -0.25}
+  footSpot: {x: 0, y: 0.25}
+  rackDirection: {x: 0, y: 1}
+  bumpers: 1
+  water: []
+  sand: []
+  rollDecel: 0.16
+  sandDecelFactor: 9

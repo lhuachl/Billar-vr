@@ -1,0 +1,31 @@
+ARMADILLO CUADRUPEDO - UNITY
+============================
+
+Archivo principal:
+- Armadillo_Quadruped.fbx
+
+Archivo editable:
+- Armadillo_Quadruped_Source.blend
+
+CONTENIDO
+- Modelo low poly con materiales de colores planos.
+- Rig generico de 19 huesos.
+- Caminata en el lugar (sin root motion).
+- Animaciones de enrollarse y volver a la posicion cuadrupeda.
+- Exportacion a 30 FPS, escala 0.5, eje vertical Y para Unity.
+
+CLIPS
+- Walk_Loop: fotogramas 1-33. Activar Loop Time en Unity.
+- RollIntoBall: fotogramas 1-60. Reproduccion una sola vez.
+- RollOut: fotogramas 1-46. Reproduccion una sola vez.
+
+CONFIGURACION RECOMENDADA EN UNITY
+1. Copiar Armadillo_Quadruped.fbx dentro de la carpeta Assets del proyecto.
+2. En el inspector del FBX, pestaña Rig:
+   - Animation Type: Generic.
+   - Avatar Definition: Create From This Model.
+3. En la pestaña Animation, comprobar los tres clips.
+4. Activar Loop Time solamente para Walk_Loop.
+5. Arrastrar el modelo a la escena y controlar los clips mediante un Animator Controller.
+
+No se requieren texturas externas.

@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8e2b5faf6e051b4fb77119d84435251, type: 3}
+  m_Name: calentamiento
+  m_EditorClassIdentifier: Billar::Billar.ChallengeDefinition
+  id: calentamiento
+  title: Calentamiento
+  description: "Mete la 1. F\xE1cil... \xBFno?"
+  venue: 0
+  table: {fileID: 11400000, guid: e76b4596ed2bb4947a191d388e2a7a95, type: 2}
+  modifiers: 
+  cue: {x: -0.5, y: 0}
+  balls:
+  - number: 1
+    pos: {x: 0.6, y: 0.3}
+  targets: 01000000i
+  pocket: -1
+  inOrder: 0
+  firstContact: -1
+  minCushions: 0
+  minBumpers: 0
+  needPortal: 0
+  needZone: 0
+  zoneCenter: {x: 0, y: 0}
+  zoneHalf: {x: 0.1, y: 0.05}
+  zoneName: "el t\xFAnel"
+  par: 1
+  maxShots: 0

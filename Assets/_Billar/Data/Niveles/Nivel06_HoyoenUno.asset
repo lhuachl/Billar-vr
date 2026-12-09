@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a096b61be434fa74797a202ca35d9981, type: 3}
+  m_Name: Nivel06_HoyoenUno
+  m_EditorClassIdentifier: Billar::Billar.LevelDefinition
+  id: nivel6
+  number: 6
+  title: Hoyo en Uno
+  boardTitle: HOYO EN UNO
+  description: "Bola 8 en la mesa de minigolf: molino giratorio, lago y b\xFAnkeres de arena."
+  welcome: 'Nivel 6: noche de minigolf. Cuidado con las aspas del molino, el lago y la arena.'
+  venue: 0
+  table: {fileID: 11400000, guid: 926b86d192d907d418f272ce1bea3c07, type: 2}
+  modifiers: 
+  rival: {fileID: 11400000, guid: fc1bba667b4f1dc4cbc97b4fb360ca41, type: 2}
+  difficulty: 2
+  useOptionsDifficulty: 0
+  trophyName: Bandera de golf
+  next: {fileID: 11400000, guid: 8c9d21c637209074e9866425a6e52b3a, type: 2}

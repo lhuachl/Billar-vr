@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae5ff3f70c69e4c4a976d5d64d061dd5, type: 3}
+  m_Name: Kanjo
+  m_EditorClassIdentifier: Billar::Billar.RivalProfile
+  displayName: "Kanjo \xABNight 01\xBB"
+  tagline: Piloto callejero. Aparca donde quiere. Incluso dentro del bar.
+  prefab: {fileID: 126753109945289117, guid: a7441722731d059488933eadcb53b303, type: 3}
+  rifleCue: 1
+  voicePitch: 0.85
+  voiceRate: 10
+  intro:
+  - "\xBFEsto es un bar? Lo era. Ahora es mi garaje."
+  - He venido a por el trofeo. Y a por gasolina.
+  goodShot:
+  - Nitro.
+  - Cambio de marcha y dentro.
+  - "Demasiado f\xE1cil."
+  miss:
+  - Se me ha calado el taco.
+  - Mal agarre en la curva.
+  foul:
+  - Eso ha sido un derrape controlado.
+  - Mi taco tiene el turbo roto.
+  playerFoul:
+  - Pit stop obligatorio para ti.
+  - Te has salido de la pista.
+  playerGoodShot:
+  - Nada mal... para ir a pie.
+  - Vale, vale. Tienes motor.
+  win:
+  - Te he doblado, novato.
+  - El trofeo se viene en el maletero.
+  lose:
+  - "Esto no ha terminado... necesito m\xE1s caballos."
+  - Me llevo el coche. Y la dignidad, si la encuentro.
+  weird:
+  - "\xBFQui\xE9n ha dejado un armadillo en la pista?"
+  - Este caos me encanta.

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a096b61be434fa74797a202ca35d9981, type: 3}
+  m_Name: Nivel02_ElArmadillo
+  m_EditorClassIdentifier: Billar::Billar.LevelDefinition
+  id: nivel2
+  number: 2
+  title: El Armadillo
+  boardTitle: "BOLA 8 \xB7 EL ARMADILLO"
+  description: "La blanca es un armadillo: despu\xE9s de cada tiro se despierta y se va a pasear."
+  welcome: "Nivel 2: \xA1la blanca es un armadillo! Despu\xE9s de cada tiro se despierta y se va a otro sitio. Te toca sacar."
+  venue: 0
+  table: {fileID: 11400000, guid: e76b4596ed2bb4947a191d388e2a7a95, type: 2}
+  modifiers: 00000000i
+  rival: {fileID: 11400000, guid: 08ea4ea307b01b04686108cd1c10ec81, type: 2}
+  difficulty: 1
+  useOptionsDifficulty: 0
+  trophyName: Armadillo dorado
+  next: {fileID: 11400000, guid: 3b0800cac6e766d4bb18526ffd52bdf6, type: 2}

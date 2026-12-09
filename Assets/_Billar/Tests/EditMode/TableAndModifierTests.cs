@@ -1,0 +1,184 @@
+using System.IO;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace Billar.Tests
+{
+    /// <summary>Geometría de las 4 mesas, troneras lunares, práctica libre y guardado del progreso.</summary>
+    public class TableAndModifierTests
+    {
+        private static readonly string[] Tables = { "MesaNormal", "MesaCircular", "MesaEstrella", "MesaMinigolf" };
+
+        private static TableGeometry Load(string name, out GameObject go)
+        {
+            var def = AssetDatabase.LoadAssetAtPath<TableDefinition>($"Assets/_Billar/Data/Mesas/{name}.asset");
+            Assert.IsNotNull(def, "Falta la definición " + name + " (ejecuta Billar → Construir todo)");
+            go = new GameObject("MesaTest");
+            var geo = go.AddComponent<TableGeometry>();
+            geo.definition = def;
+            return geo;
+        }
+
+        [Test]
+        public void PointInPolygon_ConcaveStar()
+        {
+            // Estrella de 5 puntas: el centro y una punta dentro; el hueco entre puntas, fuera.
+            var poly = new Vector2[10];
+            for (int k = 0; k < 10; k++)
+            {
+                float a = Mathf.PI / 2 + k * Mathf.PI / 5;
+                float r = k % 2 == 0 ? 1f : 0.4f;
+                poly[k] = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+            }
+            Assert.IsTrue(TableGeometry.PointInPolygon(poly, Vector2.zero));
+            Assert.IsTrue(TableGeometry.PointInPolygon(poly, new Vector2(0, 0.9f)));
+            Assert.IsFalse(TableGeometry.PointInPolygon(poly, new Vector2(Mathf.Cos(Mathf.PI / 2 + Mathf.PI / 5), Mathf.Sin(Mathf.PI / 2 + Mathf.PI / 5)) * 0.8f));
+            Assert.IsFalse(TableGeometry.PointInPolygon(poly, new Vector2(2, 0)));
+        }
+
+        [Test]
+        public void EveryTable_PocketCentersAreCaptured_CenterIsNot()
+        {
+            foreach (var name in Tables)
+            {
+                var geo = Load(name, out var go);
+                try
+                {
+                    for (int i = 0; i < geo.PocketCount; i++)
+                        Assert.AreEqual(i, geo.PocketAt(geo.PocketWorld(i)), $"{name}: tronera {i}");
+                    Assert.Greater(geo.PocketCount, 3, name);
+                    Assert.AreEqual(-1, geo.PocketAt(geo.HeadSpot), name + ": punto de cabeza");
+                    Assert.AreEqual(-1, geo.PocketAt(geo.FootSpot), name + ": punto de pie");
+                }
+                finally { Object.DestroyImmediate(go); }
+            }
+        }
+
+        [Test]
+        public void EveryTable_RackAndSpotsInsidePlayArea_AwayFromHazards()
+        {
+            foreach (var name in Tables)
+            {
+                var geo = Load(name, out var go);
+                try
+                {
+                    var def = geo.definition;
+                    Assert.IsTrue(geo.IsInsidePlayArea(def.headSpot), name + ": cabeza");
+                    var rack = BallSet.RackLayout(def);
+                    Assert.AreEqual(16, rack.Length, name + ": 15 bolas + la blanca");
+                    foreach (var p in rack)
+                    {
+                        Assert.IsTrue(geo.IsInsidePlayArea(p), $"{name}: bola del triángulo fuera en {p}");
+                        Assert.AreEqual(-1, geo.PocketAt(geo.LocalToBallWorld(p)), $"{name}: bola del triángulo en tronera {p}");
+                        Assert.IsFalse(geo.InWater(geo.LocalToBallWorld(p)), $"{name}: bola del triángulo en el agua {p}");
+                    }
+                }
+                finally { Object.DestroyImmediate(go); }
+            }
+        }
+
+        [Test]
+        public void PocketOutsideContour_GoesToNearestPocket()
+        {
+            var geo = Load("MesaCircular", out var go);
+            try
+            {
+                var p = geo.definition.pockets[0];
+                // Un punto justo fuera del borde, cerca de la tronera 0 (pero fuera de su radio).
+                Vector2 outside = p.center + p.outward.normalized * (p.radius + 0.02f);
+                Assert.AreEqual(0, geo.PocketAt(geo.LocalToBallWorld(outside)));
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
+        public void MoonPockets_TwoAwake_RotateEveryPhase()
+        {
+            for (int phase = 0; phase < 10; phase++)
+            {
+                var a = MoonPockets.AwakeFor(5, phase, 2);
+                int count = 0;
+                foreach (bool b in a) if (b) count++;
+                Assert.AreEqual(2, count, "fase " + phase);
+                var next = MoonPockets.AwakeFor(5, phase + 1, 2);
+                Assert.AreNotEqual(string.Join(",", a), string.Join(",", next), "las troneras cambian de una fase a otra");
+            }
+            var six = MoonPockets.AwakeFor(6, 0, 2);
+            Assert.IsTrue(six[0] && six[3], "en 6 troneras, las despiertas quedan enfrentadas");
+        }
+
+        [Test]
+        public void PocketFilter_ClosesPockets()
+        {
+            var geo = Load("MesaEstrella", out var go);
+            try
+            {
+                Assert.IsTrue(geo.IsPocketOpen(2));
+                geo.PocketOpenFilter = i => i == 0;
+                Assert.IsTrue(geo.IsPocketOpen(0));
+                Assert.IsFalse(geo.IsPocketOpen(2));
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
+        public void FreePlay_PocketsRemoveBalls_ScratchGivesBallInHand()
+        {
+            var rules = new FreePlayRules();
+            Assert.AreEqual(15, rules.Remaining);
+            var r = new ShotRecord { firstContact = 3 };
+            r.pocketed.Add(3);
+            r.pocketed.Add(8);
+            var o = rules.Evaluate(r);
+            Assert.AreEqual(13, rules.Remaining);
+            Assert.IsTrue(o.turnContinues);
+            Assert.IsFalse(o.foul);
+            var s = new ShotRecord { cueBallScratched = true };
+            Assert.IsTrue(rules.Evaluate(s).ballInHand);
+            rules.Reset();
+            Assert.AreEqual(15, rules.Remaining);
+        }
+
+        [Test]
+        public void Save_RecordLevel_UnlocksNext_KeepsBestStars_RoundTrip()
+        {
+            string path = Path.Combine(Path.GetTempPath(), "billar_test_" + System.Guid.NewGuid().ToString("N") + ".json");
+            SaveSystem.PathOverride = path;
+            SaveSystem.ResetForTests();
+            var level = ScriptableObject.CreateInstance<LevelDefinition>();
+            level.id = "nivel_test";
+            level.number = 3;
+            level.trophyName = "Trofeo";
+            try
+            {
+                Assert.IsTrue(SaveSystem.RecordLevel(level, 2));
+                Assert.IsFalse(SaveSystem.RecordLevel(level, 1), "peor resultado: no mejora");
+                Assert.IsTrue(SaveSystem.RecordLevel(level, 3));
+                SaveSystem.ResetForTests();
+                SaveSystem.Load();
+                var d = SaveSystem.Data;
+                Assert.AreEqual(3, d.StarsOf(d.levels, "nivel_test"));
+                Assert.AreEqual(4, d.unlockedLevel);
+                Assert.Contains("nivel_test", d.trophies);
+                Assert.IsTrue(d.campaignCompleted, "sin siguiente nivel = campaña completada");
+            }
+            finally
+            {
+                Object.DestroyImmediate(level);
+                SaveSystem.PathOverride = null;
+                SaveSystem.ResetForTests();
+                if (File.Exists(path)) File.Delete(path);
+            }
+        }
+
+        [Test]
+        public void StarsFor_Rules()
+        {
+            Assert.AreEqual(0, TurnManager.StarsFor(false, 0));
+            Assert.AreEqual(3, TurnManager.StarsFor(true, 0));
+            Assert.AreEqual(2, TurnManager.StarsFor(true, 2));
+            Assert.AreEqual(1, TurnManager.StarsFor(true, 3));
+        }
+    }
+}

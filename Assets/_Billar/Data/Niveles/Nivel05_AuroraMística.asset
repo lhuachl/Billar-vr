@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a096b61be434fa74797a202ca35d9981, type: 3}
+  m_Name: "Nivel05_AuroraM\xEDstica"
+  m_EditorClassIdentifier: Billar::Billar.LevelDefinition
+  id: nivel5
+  number: 5
+  title: "Aurora M\xEDstica"
+  boardTitle: "AURORA M\xCDSTICA"
+  description: "Mesa en estrella: solo dos troneras est\xE1n despiertas; las dormidas son portales."
+  welcome: "Nivel 5: la estrella m\xEDstica. Solo valen las troneras encendidas; las apagadas escupen la bola por otra punta."
+  venue: 3
+  table: {fileID: 11400000, guid: 2c285c71be083674a93cdcc079bad49b, type: 2}
+  modifiers: 04000000i
+  rival: {fileID: 11400000, guid: d00391b4370195d4fb89c75285ddb2ea, type: 2}
+  difficulty: 2
+  useOptionsDifficulty: 0
+  trophyName: Estrella de amatista
+  next: {fileID: 11400000, guid: 47047006e38b02b48816fbac1cf6f286, type: 2}

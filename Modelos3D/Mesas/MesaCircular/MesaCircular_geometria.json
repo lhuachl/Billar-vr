@@ -1,0 +1,178 @@
+{
+  "descripcion": "Mesa circular Club ingles. Origen en el suelo, centro de la mesa. Unity (x,z) = (-x_blender, -y_blender).",
+  "alturaPano": 0.785,
+  "radioBola": 0.028575,
+  "zonaJuego": {
+    "forma": "circulo",
+    "radio": 1.07
+  },
+  "alturaNarizBanda": 0.036,
+  "troneras": [
+    {
+      "blender": [
+        1.082,
+        0.0
+      ],
+      "unity": [
+        -1.082,
+        -0.0
+      ],
+      "radio": 0.07
+    },
+    {
+      "blender": [
+        0.541,
+        0.937
+      ],
+      "unity": [
+        -0.541,
+        -0.937
+      ],
+      "radio": 0.07
+    },
+    {
+      "blender": [
+        -0.541,
+        0.937
+      ],
+      "unity": [
+        0.541,
+        -0.937
+      ],
+      "radio": 0.07
+    },
+    {
+      "blender": [
+        -1.082,
+        0.0
+      ],
+      "unity": [
+        1.082,
+        -0.0
+      ],
+      "radio": 0.07
+    },
+    {
+      "blender": [
+        -0.541,
+        -0.937
+      ],
+      "unity": [
+        0.541,
+        0.937
+      ],
+      "radio": 0.07
+    },
+    {
+      "blender": [
+        0.541,
+        -0.937
+      ],
+      "unity": [
+        -0.541,
+        0.937
+      ],
+      "radio": 0.07
+    }
+  ],
+  "obstaculos": [
+    {
+      "tipo": "cilindro",
+      "nombre": "Obstaculo_TopeCentral",
+      "centro_blender": [
+        0,
+        0
+      ],
+      "centro_unity": [
+        0,
+        0
+      ],
+      "radio": 0.095,
+      "alto": 0.05
+    },
+    {
+      "tipo": "cilindro",
+      "nombre": "Obstaculo_Tope_1",
+      "centro_blender": [
+        0.5369,
+        0.31
+      ],
+      "centro_unity": [
+        -0.5369,
+        -0.31
+      ],
+      "radio": 0.045,
+      "alto": 0.048
+    },
+    {
+      "tipo": "cilindro",
+      "nombre": "Obstaculo_Tope_2",
+      "centro_blender": [
+        0.0,
+        0.62
+      ],
+      "centro_unity": [
+        -0.0,
+        -0.62
+      ],
+      "radio": 0.045,
+      "alto": 0.048
+    },
+    {
+      "tipo": "cilindro",
+      "nombre": "Obstaculo_Tope_3",
+      "centro_blender": [
+        -0.5369,
+        0.31
+      ],
+      "centro_unity": [
+        0.5369,
+        -0.31
+      ],
+      "radio": 0.045,
+      "alto": 0.048
+    },
+    {
+      "tipo": "cilindro",
+      "nombre": "Obstaculo_Tope_4",
+      "centro_blender": [
+        -0.5369,
+        -0.31
+      ],
+      "centro_unity": [
+        0.5369,
+        0.31
+      ],
+      "radio": 0.045,
+      "alto": 0.048
+    },
+    {
+      "tipo": "cilindro",
+      "nombre": "Obstaculo_Tope_5",
+      "centro_blender": [
+        -0.0,
+        -0.62
+      ],
+      "centro_unity": [
+        0.0,
+        0.62
+      ],
+      "radio": 0.045,
+      "alto": 0.048
+    },
+    {
+      "tipo": "cilindro",
+      "nombre": "Obstaculo_Tope_6",
+      "centro_blender": [
+        0.5369,
+        -0.31
+      ],
+      "centro_unity": [
+        -0.5369,
+        0.31
+      ],
+      "radio": 0.045,
+      "alto": 0.048
+    }
+  ]
+}

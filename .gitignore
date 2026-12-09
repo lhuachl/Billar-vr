@@ -1,0 +1,60 @@
+# Unity: generado, se reconstruye solo
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/.utmp/
+/Assets/_Recovery/
+/Assets/_Recovery.meta
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+crashlytics-build.properties
+
+# Builds
+/[Bb]uild/
+/[Bb]uilds/
+*.apk
+*.aab
+*.unitypackage
+
+# IDE
+.vs/
+.idea/
+.gradle/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+
+# SDK de Meta: contiene un token de acceso local
+/Assets/Resources/DevAgentSettings.asset
+/Assets/Resources/DevAgentSettings.asset.meta
+# Capa OpenXR copiada desde el paquete de Meta
+/Assets/XR/APILayers~/
+
+# Claves de firma
+*.keystore
+*.jks
+
+# Blender y Python
+*.blend[0-9]
+__pycache__/
+*.pyc
+
+# Copia comprimida de Modelos3D/Mesas
+/Modelos3D/Mesas.zip
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Cancion con derechos de autor: no se publica (el .meta si, para conservar el GUID)
+/Assets/_Billar/Audio/MusicaFondo_ElProblema.mp3
