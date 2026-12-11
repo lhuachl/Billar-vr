@@ -21,6 +21,8 @@ namespace Billar
         public Light headlights;
         public ParticleSystem dust;
         public KanjoCrew crew;
+        [Tooltip("Puntos por los que pasa Kanjo al ir del coche a su sitio (rodeando la mesa)")]
+        public Transform[] walkPath = new Transform[0];
         public float driveSeconds = 0.9f;
         public float startDistance = 7f;
 
@@ -72,8 +74,9 @@ namespace Billar
             foreach (var w in intactWall) if (w != null) w.SetActive(false);
             car.gameObject.SetActive(true);
             if (headlights != null) headlights.enabled = true;
-            audio?.PlayCrash(parkedPos - forward * 1.5f);
-            if (dust != null) { dust.transform.position = parkedPos - forward * 1.8f + Vector3.up * 0.8f; dust.Play(); }
+            Vector3 hole = Hole(forward);
+            audio?.PlayCrash(hole);
+            if (dust != null) { dust.transform.position = hole + forward * 0.4f + Vector3.up * 0.8f; dust.Play(); }
             StartCoroutine(FlyDebris(forward));
 
             for (float t = 0; t < driveSeconds; t += Time.deltaTime)
@@ -110,11 +113,21 @@ namespace Billar
                     rc.Play("Walk", true);
                     rc.Say("¿Esto es el torneo? Perdón por la pared. Vengo con los chicos.", 3.5f);
                 }
-                float dist = Vector3.Distance(door, anchor);
-                for (float d = 0; d < dist; d += 1.3f * Time.deltaTime)
+                // Camina por los puntos del recorrido (sin atravesar la mesa ni los coches) hasta su sitio.
+                var path = new System.Collections.Generic.List<Vector3> { door };
+                foreach (var w in walkPath) if (w != null) path.Add(new Vector3(w.position.x, door.y, w.position.z));
+                path.Add(anchor);
+                for (int k = 1; k < path.Count; k++)
                 {
-                    rival.transform.position = Vector3.Lerp(door, anchor, d / dist);
-                    yield return null;
+                    Vector3 a = path[k - 1], b = path[k];
+                    float dist = Vector3.Distance(a, b);
+                    if (dist < 1e-3f) continue;
+                    rival.transform.rotation = Quaternion.LookRotation(Flat(b - a));
+                    for (float d = 0; d < dist; d += 1.3f * Time.deltaTime)
+                    {
+                        rival.transform.position = Vector3.Lerp(a, b, d / dist);
+                        yield return null;
+                    }
                 }
                 rival.transform.SetPositionAndRotation(anchor, anchorRot);
                 if (rc != null) rc.Play("Idle", true);
@@ -127,7 +140,7 @@ namespace Billar
         {
             var vel = new Vector3[debris.Length];
             var spin = new Vector3[debris.Length];
-            Vector3 hole = parkedPos - forward * 1.5f;
+            Vector3 hole = Hole(forward);
             for (int i = 0; i < debris.Length; i++)
             {
                 debris[i].gameObject.SetActive(true);
@@ -147,6 +160,14 @@ namespace Billar
                 yield return null;
             }
             for (int i = 0; i < debris.Length; i++) debris[i].SetPositionAndRotation(debrisPos[i], debrisRot[i]);
+        }
+
+        /// <summary>Punto del boquete: donde la trayectoria del coche cruza la pared rota.</summary>
+        private Vector3 Hole(Vector3 forward)
+        {
+            if (brokenWall == null) return parkedPos - forward * 1.5f;
+            float back = Vector3.Dot(parkedPos - brokenWall.transform.position, forward);
+            return parkedPos - forward * back;
         }
 
         private static Vector3 Flat(Vector3 v)

@@ -19,7 +19,7 @@ MonoBehaviour:
   voiceRate: 10
   intro:
   - "\xBFEsto es un bar? Lo era. Ahora es mi garaje."
-  - He venido a por el trofeo. Y a por gasolina.
+  - Mis chicos han llegado. Esto ya es un circuito.
   goodShot:
   - Nitro.
   - Cambio de marcha y dentro.
@@ -43,5 +43,7 @@ MonoBehaviour:
   - "Esto no ha terminado... necesito m\xE1s caballos."
   - Me llevo el coche. Y la dignidad, si la encuentro.
   weird:
-  - "\xBFQui\xE9n ha dejado un armadillo en la pista?"
+  - "\xA1Vuelta de calentamiento!"
   - Este caos me encanta.
+  - "\xA1Paso, que van los peque\xF1os!"
+  - "Huele a neum\xE1tico quemado. Me encanta."

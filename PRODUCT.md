@@ -10,15 +10,15 @@ Meta Quest 3 (Horizon OS, Android). VR game in Unity 6 (URP, OpenXR + Meta XR SD
 General public with a Meta Quest 3, playing seated, in sessions of one match or a few challenges. Many have never seen the game before, so the first screen must make clear what to do with joystick and trigger alone.
 
 ## Product Purpose
-"Billar" is real eight-ball pool in VR with absurd mechanics: a campaign of 7 levels against characters, quick match, 17 shot challenges and free practice. Success: players start a match within seconds, understand each weird rule when it appears, and want to play the next level.
+"Billar" is real eight-ball pool in VR with absurd mechanics: a campaign of 7 levels against characters, quick match, 19 shot challenges and free practice. Success: players start a match within seconds, understand each weird rule when it appears, and want to play the next level.
 
 ## Positioning
-The pool is played straight and well (real physics, real eight-ball rules, a capable AI) while the world around it is absurd and treated as normal: an armadillo as cue ball, a pinball table, an icy felt, moon pockets that act as portals, minigolf, and a final boss who crashes his car through the bar wall and plays with a laser rifle as a cue.
+The pool is played straight and well (real physics, real eight-ball rules, a capable AI) while the world around it is absurd and treated as normal: an armadillo as cue ball, a pinball table, an icy felt, moon pockets that act as portals, minigolf, and a final boss who crashes his car through the bar wall, lets his street-racing gang park inside, and sends remote-control cars racing around a circuit-shaped table.
 
 ## Operating Context
 - Seated VR; navigation only with joystick (move/adjust) and trigger (accept), B to go back, Menu to pause. No laser pointers.
 - The main menu floats inside a 3D bar, with a trophy case nearby. Pause, game-over, scoreboard (a chalkboard on the wall), toasts, aim HUD, rival speech bubbles and credits all live in the venue.
-- Venues: classic bar, night bar, arctic bar with aurora, the wrecked bar of the final.
+- Venues: classic bar, night bar, arctic bar with aurora, the bar taken over by Kanjo's gang for the final (Tokyo night: neon, paper lanterns, the street seen through the hole).
 
 ## Capabilities and Constraints
 - Modes: Campaign (all 7 levels open from the start; stars 1-3 per level), Quick match, Challenges (paged), Free practice. **No 2-player mode** (removed 2026-12-09).

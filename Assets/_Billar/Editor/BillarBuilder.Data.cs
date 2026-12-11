@@ -101,6 +101,8 @@ namespace Billar.EditorTools
             assets.armadilloWalker = walker;
             assets.armadilloBall = ballVisual;
             assets.iceBlock = BuildIceBlock();
+            assets.rcCar = BuildRcCar();
+            assets.rcRemote = SavePrefab(Model(Root + "/Art/Props/MandoRC.fbx", "MandoRC"), $"{PrefabDir}/Rarezas/MandoRC.prefab");
             var saved = SaveAsset(assets, $"{DataDir}/GameAssets.asset");
             AssetDatabase.SaveAssets();
             return saved;

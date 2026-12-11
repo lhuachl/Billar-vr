@@ -100,7 +100,7 @@ namespace Billar
         {
             switch (Mode)
             {
-                case GameMode.Practice: return "Práctica libre en la mesa " + Table.definition.displayName.ToLower() + ". Pausa → Recolocar triángulo cuando quieras.";
+                case GameMode.Practice: return "Práctica libre en la mesa " + Table.definition.displayName.ToLower() + ". En la pausa puedes recolocar el triángulo cuando quieras.";
                 default:
                     // Tarjeta del rival: nombre y lema debajo del saludo del nivel.
                     if (Level.rival != null && !string.IsNullOrEmpty(Level.rival.tagline))

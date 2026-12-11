@@ -26,7 +26,7 @@ namespace Billar
             "<color=#E8B92F>Motor</color>\nUnity · Meta Quest 3\n\n" +
             "<color=#E8B92F>Música de fondo</color>\n«El problema»\n\n" +
             "<color=#E8B92F>Ambiente de bar</color>\nColombian billar pool bar\nusbmed · Freesound #636450 · CC-BY 4.0\n\n" +
-            "<color=#E8B92F>Efectos de sonido</color>\nGrabaciones CC0 de Freesound:\nZa-Games · DigPro120 · bsumusictech · csaszi\nCaitlin_100 · Yarmonics · mccarthy · ChloePieterse\nSquirmTheVerm · timtube · thaighaudio · mrrap4food\n-Andreas · magnuswaker · cejordi84 · timothyd4y\nj_p_higgins · ecfike · Vic5555 · tec_studio\ncabled_mess · suntemple · Kastenfrosch\nRolly-SFX · DryDirt\n\n\n" +
+            "<color=#E8B92F>Efectos de sonido</color>\nGrabaciones CC0 de Freesound:\nZa-Games · DigPro120 · bsumusictech · csaszi\nCaitlin_100 · Yarmonics · mccarthy · ChloePieterse\nSquirmTheVerm · timtube · thaighaudio · mrrap4food\n-Andreas · magnuswaker · cejordi84 · timothyd4y\nj_p_higgins · ecfike · Vic5555 · tec_studio\ncabled_mess · suntemple · Kastenfrosch\nRolly-SFX · DryDirt · RutgerMuller · monosfera\nmcpable · brunoboselli · MicktheMicGuy · AmishRob\nqubodup\n\n\n" +
             "Gracias por jugar.\n\n<size=80%>Ningún armadillo, pingüino u oso\nsufrió daños durante el torneo.\nLa pared sí.</size>";
 
 

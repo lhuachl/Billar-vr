@@ -172,18 +172,21 @@ namespace Billar.EditorTools
                 Light("AcentoMorado", noche, LightType.Point, TablePos + new Vector3(-1.8f, 2.4f, 1.2f), new Color(0.65f, 0.3f, 1f), 1.4f, 4.5f, LightShadows.None);
                 Light("AcentoAzul", noche, LightType.Point, new Vector3(-4.5f, 2.2f, -1.5f), new Color(0.25f, 0.4f, 1f), 1.0f, 4f, LightShadows.None);
 
+                // Gran Final «Tokyo night»: neones magenta, cian y violeta; la barra queda en penumbra cálida.
+                // Los intermitentes ámbar y las luces de bajos van en los propios coches ([GranFinal]).
                 var fin = Group(root, "Luces_Final");
-                Light("LuzBarra1", fin, LightType.Point, new Vector3(4.9f, 1.75f, 1.8f), Warm, 1.3f, 3.2f, LightShadows.None);
-                Light("LuzBarra2", fin, LightType.Point, new Vector3(4.9f, 1.75f, -1.8f), Warm, 1.3f, 3.2f, LightShadows.None);
-                Light("Faros", fin, LightType.Point, new Vector3(-3.6f, 0.9f, 2.6f), new Color(1f, 0.95f, 0.85f), 2.0f, 4f, LightShadows.None);
-                Light("Alarma", fin, LightType.Point, new Vector3(-1.5f, 2.6f, 3.4f), new Color(1f, 0.15f, 0.1f), 1.4f, 4.5f, LightShadows.None);
-                Light("NeonCerveza", fin, LightType.Point, new Vector3(3.3f, 2.1f, -3.6f), new Color(0.4f, 0.95f, 1f), 1.0f, 2.8f, LightShadows.None);
+                Light("LuzBarra", fin, LightType.Point, new Vector3(4.9f, 1.75f, 0f), Warm, 0.7f, 3.2f, LightShadows.None);
+                Light("NeonMagenta", fin, LightType.Point, new Vector3(-3.6f, 2.7f, 2.4f), new Color(1f, 0.18f, 0.53f), 1.8f, 5.5f, LightShadows.None);
+                Light("NeonCian", fin, LightType.Point, new Vector3(-2.2f, 2.7f, -3.2f), new Color(0.18f, 0.9f, 1f), 1.5f, 5f, LightShadows.None);
+                Light("AcentoVioleta", fin, LightType.Point, TablePos + new Vector3(0f, 2.5f, 1.8f), new Color(0.55f, 0.3f, 1f), 1.2f, 4.5f, LightShadows.None);
+                Light("NeonBar", fin, LightType.Point, new Vector3(5.6f, 2.9f, 0f), new Color(1f, 0.25f, 0.55f), 1.6f, 4f, LightShadows.None);
+                Light("NeonCerveza", fin, LightType.Point, new Vector3(3.3f, 2.1f, -3.6f), new Color(0.35f, 0.9f, 1f), 1.4f, 3.2f, LightShadows.None);
 
                 lighting.presets = new[]
                 {
                     Preset(Venue.Bar, dia, new Color(0.34f, 0.27f, 0.2f), new Color(0.24f, 0.18f, 0.14f), new Color(0.11f, 0.08f, 0.06f), 1f),
                     Preset(Venue.BarNoche, noche, new Color(0.16f, 0.12f, 0.22f), new Color(0.12f, 0.09f, 0.15f), new Color(0.05f, 0.04f, 0.06f), 1.1f),
-                    Preset(Venue.BarFinal, fin, new Color(0.3f, 0.2f, 0.18f), new Color(0.22f, 0.14f, 0.12f), new Color(0.1f, 0.06f, 0.05f), 1f),
+                    Preset(Venue.BarFinal, fin, new Color(0.13f, 0.09f, 0.22f), new Color(0.11f, 0.07f, 0.16f), new Color(0.04f, 0.03f, 0.07f), 1.1f),
                 };
             }
             else

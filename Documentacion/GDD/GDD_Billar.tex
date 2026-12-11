@@ -1,0 +1,1011 @@
+% =====================================================================
+%  Billar (VR · Meta Quest 3) - Documento de Diseño de Juego (GDD)
+%  Versión del documento 1.1 · corresponde a la compilación v1.1.0
+%
+%  Compilar con pdfLaTeX (dos pasadas, para el índice) o subir la
+%  carpeta GDD completa (con figuras/) a Overleaf.
+%  Las imágenes de referencia externas (Wii Sports, sala de billar real)
+%  se colocan en figuras/referencias/ con los nombres indicados; si no
+%  existen, el documento muestra un recuadro en su lugar.
+% =====================================================================
+\documentclass[11pt,letterpaper]{article}
+
+% ---------- Idioma y tipografía ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{pifont}
+
+% ---------- Página ----------
+\usepackage[margin=2.3cm,headheight=14pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{parskip}
+
+% ---------- Tablas, figuras, cajas ----------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{array}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage[table]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+
+\graphicspath{{figuras/}}
+
+% ---------- Paleta (DESIGN.md · «La tirada de lotería») ----------
+\definecolor{rojo}{HTML}{D23B2E}        % Rojo Lotería
+\definecolor{azul}{HTML}{2F5DA8}        % Azul Reverso
+\definecolor{oro}{HTML}{E8B92F}         % Oro de Foco
+\definecolor{cartulina}{HTML}{F3EBD8}
+\definecolor{tinta}{HTML}{1C1A17}
+\definecolor{cartulinaapagada}{HTML}{C9C0AC}
+\definecolor{tintaapagada}{HTML}{7A7264}
+\definecolor{tiza}{HTML}{EDEBE0}
+
+\hypersetup{colorlinks=true,linkcolor=azul,urlcolor=azul,citecolor=azul,
+  pdftitle={Billar - Documento de Diseño de Juego},
+  pdfauthor={Jose Abdiel Perez Cosio; Alex Joshua Villegas Ibañez}}
+
+% ---------- Encabezados de sección (placa roja numerada) ----------
+\titleformat{\section}
+  {\Large\bfseries\color{tinta}}
+  {\colorbox{rojo}{\makebox[1.4em]{\textcolor{cartulina}{\thesection}}}}
+  {0.6em}{}[{\color{tinta}\titlerule[1.2pt]}]
+\titleformat{\subsection}
+  {\large\bfseries\color{azul}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{tinta}}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{18pt}{10pt}
+\setcounter{tocdepth}{2}
+
+% ---------- Cabecera y pie ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{tintaapagada}Billar --- Documento de Diseño de Juego}
+\fancyhead[R]{\small\color{tintaapagada}Versión 1.1}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- Utilidades ----------
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\estrella}{\ding{72}}
+\newcommand{\estrellavacia}{\ding{73}}
+\newcommand{\hecho}{\textcolor{azul}{\ding{51}}}
+\newcommand{\pendiente}{\textcolor{rojo}{\ding{55}}}
+\setlist{itemsep=2pt,topsep=4pt}
+
+% Muestra de color de la paleta
+\newcommand{\muestra}[1]{\fcolorbox{tinta}{#1}{\rule{0pt}{0.45cm}\rule{1.1cm}{0pt}}}
+
+% Imagen de referencia opcional: si el archivo no existe, recuadro en su lugar
+\newcommand{\imagenref}[3]{%
+  \IfFileExists{#1}{\includegraphics[width=#2]{#1}}%
+  {\fcolorbox{tintaapagada}{cartulina}{\parbox[c][4.2cm][c]{#2}{\centering\small
+     \color{tintaapagada}#3\\[4pt]\scriptsize(\texttt{\detokenize{#1}})}}}}
+
+% Caja de pitch
+\newtcolorbox{pitch}{enhanced,colback=cartulina,colframe=tinta,boxrule=1.6pt,
+  arc=2mm,left=10pt,right=10pt,top=8pt,bottom=8pt}
+
+% Caja de mecánica, con «Detalles» y «Cómo funciona»
+\newtcolorbox{mecanica}[1]{enhanced,breakable,colback=white,colframe=tinta,
+  boxrule=0.8pt,arc=1.5mm,colbacktitle=cartulina,coltitle=tinta,
+  fonttitle=\bfseries,title={#1},before skip=10pt,after skip=12pt}
+\newcommand{\detalles}{\par\noindent\textbf{\textcolor{rojo}{Detalles.}}~}
+\newcommand{\comofunciona}{\par\smallskip\noindent\textbf{\textcolor{azul}{Cómo funciona.}}~}
+\newcommand{\cambio}[1]{\par\smallskip\noindent{\small\colorbox{cartulina}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{Cambio respecto al documento inicial.} #1}}}\par}
+
+% Campo de ficha (influencias, razones)
+\newcommand{\campo}[2]{\par\noindent\textbf{#1:}~#2\par}
+
+% =====================================================================
+\begin{document}
+
+% ---------------------------- Portada --------------------------------
+\begin{titlepage}
+  \centering
+  \vspace*{1.2cm}
+  {\fontsize{64}{64}\selectfont\bfseries\textcolor{rojo}{BILLAR}\par}
+  \vspace{0.4cm}
+  {\Large\bfseries\textcolor{tinta}{Documento de Diseño de Juego (GDD)}\par}
+  \vspace{0.25cm}
+  {\large\textcolor{tintaapagada}{Videojuego de billar en realidad virtual para Meta Quest 3}\par}
+  \vspace{1.2cm}
+
+  \setlength{\fboxsep}{0pt}
+  \begin{tabular}{@{}c@{\hspace{4pt}}c@{\hspace{4pt}}c@{\hspace{4pt}}c@{\hspace{4pt}}c@{\hspace{4pt}}c@{\hspace{4pt}}c@{}}
+    \fbox{\includegraphics[width=0.118\textwidth]{cartas/carta_1_el_bar.png}} &
+    \fbox{\includegraphics[width=0.118\textwidth]{cartas/carta_2_el_armadillo.png}} &
+    \fbox{\includegraphics[width=0.118\textwidth]{cartas/carta_3_billar_pinball.png}} &
+    \fbox{\includegraphics[width=0.118\textwidth]{cartas/carta_4_pano_helado.png}} &
+    \fbox{\includegraphics[width=0.118\textwidth]{cartas/carta_5_aurora_mistica.png}} &
+    \fbox{\includegraphics[width=0.118\textwidth]{cartas/carta_6_hoyo_en_uno.png}} &
+    \fbox{\includegraphics[width=0.118\textwidth]{cartas/carta_7_la_gran_final.png}} \\[3pt]
+    \scriptsize 1 & \scriptsize 2 & \scriptsize 3 & \scriptsize 4 & \scriptsize 5 & \scriptsize 6 & \scriptsize 7
+  \end{tabular}
+  \setlength{\fboxsep}{3pt}
+
+  \vspace{0.3cm}
+  {\small\textcolor{tintaapagada}{Las siete cartas de la campaña «El Torneo Bizarro»}\par}
+  \vfill
+
+  {\large\bfseries Equipo de desarrollo\par}
+  \vspace{0.3cm}
+  {\large Jose Abdiel Perez Cosio\par}
+  {\large Alex Joshua Villegas Ibañez\par}
+  \vspace{1.2cm}
+
+  \begin{tabular}{rl}
+    \textbf{Versión del documento:} & 1.1 \\
+    \textbf{Compilación descrita:}  & v1.1.0 (APK para Meta Quest 3) \\
+    \textbf{Motor:}                 & Unity 6 · URP · OpenXR + Meta XR SDK \\
+    \textbf{Fecha:}                 & Diciembre de 2026 \\
+  \end{tabular}
+  \vspace*{0.8cm}
+\end{titlepage}
+
+% ---------------------- Control de versiones -------------------------
+\section*{Control de versiones del documento}
+\begin{tabularx}{\textwidth}{@{}P{1.6cm}P{2.8cm}L@{}}
+  \toprule
+  \textbf{Versión} & \textbf{Fecha} & \textbf{Descripción} \\
+  \midrule
+  1.0 & Inicio del proyecto & Documento inicial: concepto, alcance y prototipo con locomoción, modo de tiro por movimiento físico y dificultad basada en el tamaño de las troneras. \\
+  1.1 & Diciembre de 2026 & Actualización a la iteración actual del juego (compilación v1.1.0): campaña de siete niveles, rival con inteligencia artificial, reglas de bola 8, rarezas, cinco mesas, desafíos, sonido, animaciones y estilo gráfico. Los cambios frente al documento inicial se señalan en cada mecánica y se resumen en el Anexo~\ref{anx:evolucion}. \\
+  \bottomrule
+\end{tabularx}
+
+\vspace{0.6cm}
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Resumen}
+% =====================================================================
+
+\subsection{Elevator pitch}
+\begin{pitch}
+Es como jugar una partida de billar tradicional, pero con las posibilidades que ofrece la realidad virtual. Una experiencia que comienza con las reglas y mecánicas conocidas del billar, pero que busca ir más allá mediante entornos interactivos, nuevas modalidades y elementos que serían difíciles o imposibles de implementar en una mesa física.
+
+\medskip
+En su iteración actual, el billar se juega en serio ---física real, reglas de bola 8 y un rival con inteligencia artificial--- mientras el mundo a su alrededor se vuelve cada vez más absurdo: una bola blanca que es un armadillo, un paño helado, troneras que funcionan como portales y un jefe final que atraviesa la pared del bar con su coche.
+\end{pitch}
+
+\subsection{Descripción del proyecto (detallada)}
+Se recrea el juego de billar tradicional en un entorno tridimensional e inmersivo mediante el uso de un visor de realidad virtual, el dispositivo Meta Quest 3. El jugador se encuentra en una sala virtual ---un bar con su mesa, iluminación, mobiliario y un marcador de pizarra--- con un entorno funcional para el juego. La idea es traer el billar tradicional a un entorno digital y experimentar con lo que se puede extender y que en el billar tradicional no se podría.
+
+En la iteración actual (v1.1) esa idea se concreta en cuatro modos de juego:
+\begin{itemize}
+  \item \textbf{Campaña «El Torneo Bizarro»:} siete niveles de bola 8 contra rivales controlados por la IA. Cada nivel introduce una \emph{rareza}, una regla o un elemento que no existe en el billar real.
+  \item \textbf{Partida rápida:} el jugador elige escenario, mesa, rareza, rival y dificultad.
+  \item \textbf{Desafíos:} 19 retos de tiro con las bolas ya colocadas.
+  \item \textbf{Práctica libre:} sin rival ni reglas, en cualquier mesa.
+\end{itemize}
+Todo el juego se controla sentado, con joystick y gatillo, y los menús forman parte del propio bar.
+
+\subsection{Tema, ambientación y género}
+\campo{Tema}{Recreación digital del billar tradicional con elementos experimentales y posibilidades de interacción propias de la realidad virtual. El tono es absurdo pero sincero: el billar se juega en serio y las rarezas se presentan con total normalidad, sin guiños al jugador.}
+\campo{¿Qué tipo de juego es?}{Videojuego de simulación deportiva en primera persona, diseñado para el visor de realidad virtual Meta Quest 3 y pensado para jugarse sentado.}
+\campo{¿Dónde se desarrolla?}{Principalmente en una sala de billar virtual: un bar con mesa funcional, iluminación ambiental, mobiliario y elementos decorativos. La campaña recorre cinco variantes de ese espacio: el bar, el bar de noche, el bar ártico, el bar ártico bajo la aurora boreal y el bar tomado por la banda de Kanjo, con estética \emph{Tokyo night} (neones, farolillos de papel y la calle vista a través del boquete de la pared). Hay cinco mesas: clásica, circular, estrella, minigolf y circuito nocturno.}
+\campo{¿Qué género de juego es?}{Simulación deportiva, casual y competitiva, con elementos arcade (las rarezas de cada nivel).}
+\campo{Público y contexto de uso}{Público general con un Meta Quest 3, en sesiones cortas (una partida o algunos desafíos). Muchos jugadores no conocerán el juego, por lo que la primera pantalla debe dejar claro qué hacer solo con el joystick y el gatillo. Idioma: español. Objetivo de rendimiento: 72~FPS en el visor autónomo.}
+
+\subsection{Mecánicas principales del juego (resumen)}
+¿Qué hará el jugador?
+\begin{description}[leftmargin=0pt,labelsep=0.5em]
+  \item[Mecánica \#1 -- Interacción VR:] sentarse a la mesa en primera persona, apuntar con el joystick, cargar la potencia manteniendo el gatillo y golpear al soltarlo. La cámara se coloca detrás de la bola blanca y una vista libre permite rodear la mesa.
+  \item[Mecánica \#2 -- Simulación física:] golpear las bolas y experimentar colisiones, rebotes, fricción, efecto y trayectorias.
+  \item[Mecánica \#3 -- Sistema de juego:] jugar partidas de bola 8 contra un rival controlado por la IA, con turnos, faltas, bola en mano y condiciones de victoria.
+  \item[Mecánica \#4 -- Modalidades experimentales:] el entorno y la mesa cambian para ofrecer experiencias diferentes al billar real (rarezas y mesas alternativas).
+\end{description}
+
+\subsection{Modelo de monetización}
+\campo{Tipo de monetización}{No aplica inicialmente.}
+El proyecto se desarrolla como un prototipo académico sin monetización. En caso de evolucionar hacia un producto comercial, se podría considerar un modelo \emph{Premium} de pago único.
+
+También podrían contemplarse expansiones de contenido, como nuevas mesas, entornos y modalidades de juego, siempre que exista suficiente contenido y valor para justificarlo. La arquitectura actual lo facilita: niveles, mesas, rivales y desafíos son archivos de datos independientes (ver Sección~\ref{sec:codigo}).
+
+\subsection{Alcance del proyecto}
+\begin{itemize}
+  \item \textbf{Tiempo estimado de desarrollo (estimación inicial):} entre 15 y 20 horas de trabajo efectivo. La iteración actual superó el alcance previsto para el MVP: incluye una campaña completa, IA rival, rarezas y desafíos.
+  \item \textbf{Costo:} \$0~USD de presupuesto directo, utilizando Unity, herramientas gratuitas y recursos de libre utilización. No se incluyen los costos del hardware existente.
+  \item \textbf{Cronograma:} entre 4 y 6 semanas, dependiendo de la complejidad de la implementación y las pruebas.
+  \item \textbf{Tamaño del equipo:} 2 desarrolladores.
+\end{itemize}
+
+\subsubsection*{Equipo principal}
+\begin{tabularx}{\textwidth}{@{}P{5.2cm}L@{}}
+  \toprule
+  \textbf{Miembro} & \textbf{Responsabilidades} \\
+  \midrule
+  Jose Abdiel Perez Cosio &
+  \begin{minipage}[t]{\linewidth}\begin{itemize}[leftmargin=*,nosep]
+    \item Diseño y planificación del videojuego.
+    \item Programación de las mecánicas principales.
+    \item Implementación de interacciones de realidad virtual.
+    \item Configuración del sistema de físicas.
+  \end{itemize}\end{minipage} \\
+  \midrule
+  Alex Joshua Villegas Ibañez &
+  \begin{minipage}[t]{\linewidth}\begin{itemize}[leftmargin=*,nosep]
+    \item Programación de las mecánicas principales.
+    \item Implementación de interacciones de realidad virtual.
+    \item Diseño y construcción de escenarios.
+    \item Integración de recursos visuales y sonoros.
+    \item Diseño 3D de elementos visuales.
+    \item Pruebas, depuración y optimización.
+  \end{itemize}\end{minipage} \\
+  \bottomrule
+\end{tabularx}
+
+\subsubsection*{Licencias, hardware y otros costos}
+\begin{itemize}
+  \item Unity 6 (6000.6.5f1), licencia Personal.
+  \item Universal Render Pipeline (URP).
+  \item OpenXR y Meta XR SDK (paquete \emph{All-in-One}).
+  \item Meta Quest 3 como plataforma objetivo (Android / Horizon OS). Las pruebas en el visor se hacen instalando la APK por cable (\emph{sideload}).
+  \item Controles de teclado de respaldo para probar en el editor sin el visor (en lugar del Meta XR Simulator previsto inicialmente).
+  \item Blender para el modelado de \emph{todos} los modelos 3D del juego; cada modelo conserva su archivo \code{.blend} de respaldo.
+  \item TextMesh Pro con las fuentes Alfa Slab One y Archivo (licencia SIL Open Font License).
+  \item Audio con licencia libre: efectos CC0 y ambiente CC-BY~4.0 de Freesound; música de fondo aportada por el equipo.
+  \item Computadora de desarrollo existente.
+\end{itemize}
+
+\subsubsection*{Estado actual}
+La compilación más reciente es la \textbf{v1.1.0} (APK de 100,6~MB, generada el 9 de diciembre de 2026). El historial completo de compilaciones está en la Sección~\ref{sec:cronograma}.
+
+% ---------------------------------------------------------------------
+\subsection{Influencias}
+% ---------------------------------------------------------------------
+
+\subsubsection*{Influencia \#1 -- Wii Sports}
+\campo{Medio}{Videojuego.}
+\campo{Explicación}{Wii Sports es una referencia importante por su capacidad de convertir actividades deportivas tradicionales en experiencias accesibles e intuitivas mediante controles de movimiento. Su filosofía demuestra que no es necesario complicar los controles para conseguir que una actividad resulte entretenida y familiar para cualquier jugador.}
+\campo{Relación con el proyecto}{Inspira la accesibilidad de los controles, la representación de movimientos físicos y la facilidad para comenzar una partida sin tutoriales complejos. En la versión actual eso se traduce en jugar solo con joystick y gatillo, y en llegar a la mesa en pocos segundos.}
+\begin{center}
+  \imagenref{figuras/referencias/wii_sports.jpg}{0.55\textwidth}{Imagen de referencia: Wii Sports}
+\end{center}
+
+\subsubsection*{Influencia \#2 -- Billar}
+\campo{Medio}{Actividad.}
+\campo{Explicación}{El proyecto está completamente basado en la propia actividad de jugar al billar: sus reglas, su física y el ambiente de los locales donde se juega.}
+\campo{Relación con el proyecto}{Inspira la ambientación de la sala de billar, su decoración, iluminación, mobiliario y la construcción de un espacio agradable para permanecer e interactuar. También fija las reglas (bola 8 de bar) y las medidas reales de mesa, bolas y troneras.}
+\begin{center}
+  \imagenref{figuras/referencias/billar_real.jpg}{0.55\textwidth}{Imagen de referencia: sala de billar real}
+\end{center}
+
+\subsubsection*{Influencia \#3 -- Lotería mexicana}
+\campo{Medio}{Juego de mesa tradicional y gráfica popular.}
+\campo{Explicación}{Las cartas de lotería combinan un número, una figura y un nombre sobre cartulina con un marco de tinta grueso y pocas tintas planas. Son legibles de un vistazo y forman parte del imaginario de los bares y las ferias.}
+\campo{Relación con el proyecto}{Define la interfaz: cada nivel de la campaña es una carta numerada con su personaje, y el resto de menús son tiras de la misma cartulina, colgadas en un tablero de nogal dentro del bar (Sección~\ref{sec:estilo}).}
+
+\subsubsection*{Influencia \#4 -- Estética \emph{Tokyo night} y cultura automovilística japonesa}
+\campo{Medio}{Cultura visual: neones, carreras callejeras y coches modificados.}
+\campo{Explicación}{Las calles nocturnas iluminadas con neón y las reuniones de coches modificados ofrecen una estética reconocible y opuesta al bar tradicional.}
+\campo{Relación con el proyecto}{Inspira la Gran Final: el bar tomado por la banda de Kanjo, la mesa «Circuito nocturno», los coches teledirigidos y el deportivo que atraviesa la pared. Los coches de la banda y los teledirigidos son diseños propios; el deportivo de Kanjo parte de un modelo 3D existente al que se le quitaron en Blender el emblema y todos los rótulos de marca.}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.30\textwidth}\centering
+    \includegraphics[width=0.8\linewidth]{cartas/carta_2_el_armadillo.png}
+    \caption{Arte de carta (lotería)}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.33\textwidth}\centering
+    \includegraphics[width=\linewidth]{mesas/MesaCircuito.png}
+    \caption{Mesa «Circuito nocturno»}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.33\textwidth}\centering
+    \includegraphics[width=\linewidth]{entorno/DeportivoKanjo.png}
+    \caption{Deportivo de Kanjo (sin marcas)}
+  \end{subfigure}
+  \caption{Las influencias \#3 y \#4 aplicadas en el juego.}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\subsection{¿Qué hace diferente a este proyecto de otros juegos?}
+% ---------------------------------------------------------------------
+\begin{description}[leftmargin=0pt,labelsep=0.5em]
+  \item[Razón \#1 -- Presencia en la mesa:] a diferencia de los videojuegos tradicionales de billar, el jugador está sentado a la mesa en primera persona y a escala real: la cámara se coloca detrás de la blanca al apuntar, la vista libre permite rodear la mesa y el rival camina por el bar y tira delante de él.
+  \item[Razón \#2 -- Libertad de experimentación:] el entorno virtual permite crear mesas, obstáculos y configuraciones que serían difíciles de construir en el mundo físico. El juego ya incluye cinco mesas y nueve rarezas.
+  \item[Razón \#3 -- Billar serio en un mundo absurdo:] la física, las reglas de bola 8 y el rival son competentes y se toman en serio; lo absurdo está en el mundo que rodea la mesa, y se presenta como algo normal.
+  \item[Razón \#4 -- Accesibilidad:] cualquier persona puede empezar a jugar sin conocimientos avanzados de billar: solo se usan joystick y gatillo, hay una línea guía de apuntado, el rival tiene tres dificultades y todos los niveles están abiertos desde el principio. Al mismo tiempo hay profundidad para quien busca precisión: efecto, estrellas por partida y desafíos.
+  \item[Razón \#5 -- Expansión del concepto tradicional:] el proyecto parte de un deporte conocido, pero aprovecha las posibilidades de la realidad virtual para experimentar con nuevas formas de entretenimiento.
+\end{description}
+
+% =====================================================================
+\section{Historia y jugabilidad}
+% =====================================================================
+
+\subsection{Historia (resumen)}
+El juego no cuenta con una narrativa tradicional: la experiencia se centra en el billar. Aun así, la campaña «El Torneo Bizarro» ofrece un hilo ligero: un torneo de siete partidas en el bar contra personajes cada vez más extraños, que termina cuando Kanjo y su banda toman el local y lo convierten en un circuito.
+
+\subsection{Historia (detallada)}
+El proyecto no requiere una historia lineal, cinemáticas ni una campaña narrativa compleja. El jugador tiene acceso a un bar que funciona como espacio principal de la experiencia: el menú flota dentro del bar, junto a una vitrina donde se van colocando los trofeos ganados.
+
+Este entorno está diseñado para transmitir la sensación de encontrarse en un establecimiento de billar real, con una ambientación propia y personajes que lo habitan. La historia se cuenta a través de los niveles: cada uno presenta un rival y una rareza, y los rivales comentan la partida con bocadillos y voces de galimatías.
+
+\begin{table}[H]
+\centering
+\caption{Niveles de la campaña «El Torneo Bizarro».}
+\label{tab:niveles}
+\small
+\begin{tabularx}{\textwidth}{@{}P{2.7cm}P{3.4cm}LP{2.1cm}@{}}
+  \toprule
+  \textbf{Nivel} & \textbf{Escenario · mesa} & \textbf{Rareza} & \textbf{Rival (dificultad)} \\
+  \midrule
+  1 · El Bar & Bar · clásica & Ninguna; partida de bola 8 normal, con ayuda de controles. & Tex (Fácil) \\
+  2 · El Armadillo & Bar · clásica & La blanca es un armadillo que, tras cada tiro, se despierta y se va a pasear. & Tex (Normal) \\
+  3 · Billar Pinball & Bar de noche · circular & Los topes de goma lanzan las bolas, con luz y sonido. & Tex (Normal) \\
+  4 · Paño Helado & Bar ártico · clásica & El paño casi no frena; cada 3 turnos una bola se congela durante 2 turnos. & Don Pingüino (Normal) \\
+  5 · Aurora Mística & Bar ártico con aurora · estrella & Solo 2 troneras están despiertas y rotan; las dormidas son portales. El oso comenta. & Don Pingüino (Difícil) \\
+  6 · Hoyo en Uno & Bar · minigolf & Aspas del molino, lago y búnkeres de arena. & Tex Golfista (Difícil) \\
+  7 · La Gran Final & Bar tomado por la banda (\emph{Tokyo night}) · circuito nocturno & Kanjo entra con su deportivo y su banda aparca dentro; uno de sus coches embiste la mesa a mitad de partida. Caos: una rareza distinta cada turno (dos a la vez en la bola 8) y, cada 3 turnos, sus coches teledirigidos dan una vuelta a la pista empujando las bolas. & Kanjo (Difícil) \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+Al ganar la Gran Final aparecen los créditos.
+
+\subsubsection*{Personajes}
+\begin{itemize}
+  \item \textbf{Tex el Vaquero:} dueño del bar y primer rival (niveles 1 a 3).
+  \item \textbf{Don Pingüino:} rival del bar ártico (niveles 4 y 5).
+  \item \textbf{Tex Golfista:} Tex con atuendo de golf, rival del minigolf (nivel 6).
+  \item \textbf{Kanjo «Night 01»:} jefe final y líder de una banda de carreras callejeras (nivel 7).
+  \item \textbf{El Armadillo:} la bola blanca del nivel 2; se desenrolla, camina y se vuelve a enrollar.
+  \item \textbf{El Oso Polar:} oso disecado del bar ártico que comenta los tiros desde la pared.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{personajes/Tex.png}\caption{Tex el Vaquero}\end{subfigure}\hfill
+  \begin{subfigure}[b]{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{personajes/Pinguino.png}\caption{Don Pingüino}\end{subfigure}\hfill
+  \begin{subfigure}[b]{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{personajes/TexGolfista.png}\caption{Tex Golfista}\end{subfigure}\\[6pt]
+  \begin{subfigure}[b]{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{personajes/Kanjo.png}\caption{Kanjo «Night 01»}\end{subfigure}\hfill
+  \begin{subfigure}[b]{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{personajes/ArmadilloBola.png}\caption{El Armadillo (bola)}\end{subfigure}\hfill
+  \begin{subfigure}[b]{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{personajes/OsoComentarista.png}\caption{El Oso comentarista}\end{subfigure}
+  \caption{Personajes del juego, modelados en Blender.}
+  \label{fig:personajes}
+\end{figure}
+
+\subsection{Jugabilidad (resumen)}
+El jugador entra en un bar tridimensional y, sentado, utiliza los mandos de realidad virtual para interactuar con una mesa de billar: apunta con el joystick, carga el golpe manteniendo el gatillo y lo suelta para golpear. La cámara le coloca detrás de la bola blanca, y una vista libre le permite rodear la mesa para estudiar la jugada.
+
+El objetivo principal consiste en ganar partidas de bola 8 contra un rival controlado por la IA, siguiendo las reglas de la modalidad. Además, los desafíos y las rarezas ofrecen variantes que aprovechan las posibilidades de la realidad virtual.
+
+\subsection{Jugabilidad (detallada)}
+La experiencia comienza en el bar del menú principal. Frente al jugador hay un tablero de nogal con las siete cartas de lotería de la campaña y, debajo, las opciones \emph{Partida rápida}, \emph{Desafíos}, \emph{Práctica libre}, \emph{Opciones} y \emph{Salir}. Se navega con el joystick (arriba y abajo eligen; izquierda y derecha cambian un valor o recorren las cartas), se confirma con el gatillo y se vuelve con B, sin punteros láser. Al aceptar una carta, esta se voltea para mostrar su reverso azul con el número y el nivel se carga con un fundido a negro.
+
+\begin{table}[H]
+\centering
+\caption{Modos de juego.}
+\small
+\begin{tabularx}{\textwidth}{@{}P{3.2cm}L@{}}
+  \toprule
+  \textbf{Modo} & \textbf{Descripción} \\
+  \midrule
+  Campaña & 7 niveles de bola 8 contra la IA, todos abiertos desde el principio. \estrella{} ganar · \estrella\estrella{} con dos faltas o menos · \estrella\estrella\estrella{} sin faltas. Cada nivel ganado añade un trofeo a la vitrina. \\
+  Partida rápida & El jugador elige escenario, mesa, rareza, rival y dificultad. \\
+  Desafíos & 19 retos con las bolas ya colocadas (5 por página). Estrellas según los tiros usados. \\
+  Práctica libre & Sin rival ni reglas, en cualquier mesa. Desde la pausa se puede recolocar el triángulo. \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+Una vez iniciada la partida, cada turno sigue el mismo ciclo: el jugador (o el rival) apunta y golpea, las bolas se mueven hasta detenerse, el sistema evalúa las reglas, las rarezas actúan y pasa el turno. Cuando juega la IA, el rival camina hasta la blanca, alinea el taco a la vista del jugador y golpea con la misma física que él.
+
+El sistema de físicas calcula el comportamiento de las bolas según la fuerza, la dirección y el efecto del golpe, las colisiones entre ellas y los rebotes contra las bandas. El jugador debe introducir las bolas de su grupo (lisas o rayadas) en las troneras y, al final, la bola 8, respetando las reglas. El sistema gestiona los turnos, las faltas, la bola en mano y las condiciones de victoria. Al terminar, se muestran las estrellas obtenidas y las opciones \emph{Revancha}, \emph{Siguiente nivel} y \emph{Menú principal}.
+
+La interfaz es sencilla y está integrada en el entorno virtual para no interrumpir la inmersión:
+\begin{itemize}
+  \item \textbf{Marcador:} una pizarra en cada pared del bar con el grupo y las bolas de cada jugador, el turno y el último mensaje.
+  \item \textbf{Mensajes breves:} aparecen delante del jugador y siguen su mirada con suavidad.
+  \item \textbf{HUD de apuntado:} barra de potencia e indicador de efecto junto a la blanca.
+  \item \textbf{Bocadillos:} los rivales y el oso hablan con bocadillos sobre la cabeza y una voz de galimatías.
+  \item \textbf{Pausa:} con el botón Menú (Reanudar, Reiniciar, Recolocar triángulo en práctica, Menú principal).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Controles (modo sentado).}
+\label{tab:controles}
+\small
+\begin{tabularx}{\textwidth}{@{}P{4.2cm}LP{3.6cm}@{}}
+  \toprule
+  \textbf{Acción} & \textbf{Mando de Meta Quest 3} & \textbf{Teclado (editor)} \\
+  \midrule
+  Apuntar & Joystick derecho (con grip derecho: ajuste fino) & Flechas (Shift: fino) \\
+  Efecto & Joystick izquierdo & WASD \\
+  Potencia / golpear & Mantener gatillo derecho / soltar & Espacio \\
+  Vista libre & Botón A & Tab \\
+  Cancelar carga / volver & Botón B & B \\
+  Pausa & Botón Menú (mando izquierdo) & Esc \\
+  Bola en mano & Cualquier joystick para mover la blanca, gatillo para colocarla & WASD o flechas / Espacio \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------
+\subsection{Mecánicas principales}
+% ---------------------------------------------------------------------
+
+\begin{mecanica}{Mecánica principal \#1 -- Interacción y manipulación del taco}
+\detalles El jugador maneja un taco de billar virtual desde su posición sentada. El taco aparece detrás de la blanca, apuntando en la dirección elegida; el jugador ajusta la dirección y el efecto, carga la potencia y golpea. La interacción busca ser intuitiva y permitir diferentes ángulos y efectos.
+\comofunciona \code{SeatedCueController} lee el joystick y el gatillo a través de \code{BillarInput} (que usa \code{OVRInput} y un teclado de respaldo). \code{CueVisual} retrocede el taco según la carga y lo anima hacia la bola, y \code{CueStrike} aplica el impulso a la blanca. El taco visible no colisiona con nada: así nunca empuja bolas por accidente ni atraviesa la mesa.
+\cambio{El prototipo tenía además un modo de movimiento físico en el que el taco seguía el mando (\code{CueGrabController}, \code{CueTableConstraint}). La iteración actual conserva solo el modo sentado.}
+\end{mecanica}
+
+\begin{mecanica}{Mecánica principal \#2 -- Simulación física y colisiones}
+\detalles Las bolas deben comportarse de manera similar a las de un billar real. El sistema tiene en cuenta el movimiento, la velocidad, el efecto, las colisiones entre bolas y los rebotes contra las bandas de la mesa. La precisión de este sistema es fundamental para proporcionar una experiencia convincente.
+\comofunciona Se utiliza el motor de físicas de Unity (PhysX) para los cuerpos rígidos y los choques. Sobre él, \code{Ball} añade la resistencia a la rodadura, una parada limpia y la captura en las troneras. Los materiales físicos de bola, paño y banda fijan la fricción y el rebote. Los valores concretos están en la Sección~\ref{mec:fisica}.
+\end{mecanica}
+
+\begin{mecanica}{Mecánica principal \#3 -- Sistema de partidas y reglas}
+\detalles La modalidad principal es la bola 8, con reglas de bar simplificadas, contra un rival controlado por la IA. La práctica libre y los desafíos tienen sus propias reglas.
+\comofunciona \code{TurnManager} orquesta la partida: turno del jugador o de la IA, bolas en movimiento, evaluación de reglas, rarezas y siguiente turno. Las reglas heredan de \code{GameRules} (\code{EightBallRules}, \code{FreePlayRules}, \code{ChallengeRules}). \code{ShotTracker} registra lo que pasa en cada tiro en un \code{ShotRecord} (primer contacto, bandas, bolas entroneradas, blanca dentro) y \code{Scoreboard} muestra el estado en la pizarra.
+\end{mecanica}
+
+\begin{mecanica}{Mecánica principal \#4 -- Interacción con el entorno}
+\detalles El jugador interactúa con el bar a través de sus elementos: las cartas y los menús del tablero, la vitrina de trofeos, las pizarras del marcador y los personajes que reaccionan a sus tiros. El mobiliario es decorativo, pero el entorno transmite presencia y no se limita a la mesa de juego.
+\comofunciona \code{MenuNavigator} implementa la navegación con joystick sin rayos de selección; \code{LoteriaCard} anima las cartas (se elevan, se inclinan y se voltean); \code{TrophyCase} muestra los trofeos ganados; \code{RivalController} y \code{SpeechBubble} reproducen las animaciones y frases de los rivales; \code{FaceHeadOnStart} coloca el menú a la altura de los ojos del jugador.
+\end{mecanica}
+
+\begin{mecanica}{Mecánica principal \#5 -- Modalidades experimentales}
+\detalles Una de las posibilidades principales del proyecto es aprovechar la realidad virtual para crear modalidades que no estén limitadas por las dimensiones y restricciones de una mesa física: obstáculos, mesas con diseños alternativos, desafíos de precisión y configuraciones especiales. La idea de usar armadillos en lugar de bolas, que en el documento inicial quedaba sin implementar, ya está en el juego: en el nivel~2 la bola blanca es un armadillo enrollado.
+\comofunciona Cada rareza es un \code{LevelModifier}, al que el \code{TurnManager} llama al empezar la partida, antes de cada turno y después de evaluar cada tiro. Las mesas alternativas se modelan en Blender y se describen con un \code{TableDefinition} (contorno, troneras, obstáculos). Las secciones~\ref{mec:rarezas} y~\ref{mec:mesas} las detallan.
+\end{mecanica}
+
+% =====================================================================
+\section{Mecánicas principales (detalladas)}
+\label{sec:mecanicas}
+% =====================================================================
+Esta sección describe cómo está implementada cada mecánica en la compilación v1.1.0.
+
+\subsection{Mecánica \#1 -- Posición sentada, cámara y confort}
+\begin{mecanica}{Posición sentada, cámara y confort}
+\detalles El juego se juega sentado y no hay locomoción. Al apuntar, la cabeza del jugador se coloca detrás de la blanca, mirando en la dirección del tiro. Con A se pasa a la vista libre, que rodea la mesa; con A otra vez se vuelve al apuntado. Mientras la vista gira, una viñeta oscurece los bordes (opción de confort), y los cambios de posición usan un parpadeo a negro. Al arrancar, el menú se coloca a la altura de los ojos del jugador, sea cual sea su postura real.
+\comofunciona \code{TableViewRig} mueve el \emph{Camera Rig} de Meta y compensa la posición real de la cabeza; \code{ComfortOverlay} dibuja la viñeta y el parpadeo; \code{FaceHeadOnStart} sitúa los menús; \code{SceneLoader} cambia de escena con un fundido a negro.
+\cambio{El prototipo tenía locomoción con los joysticks, giro de cámara y un modo de apuntado que se activaba con X (\code{BilliardsInputReader}, \code{BilliardsPlayerMode}, \code{CharacterController}). La iteración actual conserva solo el modo sentado.}
+\end{mecanica}
+
+\subsection{Mecánica \#2 -- Apuntado, efecto y golpe}
+\begin{mecanica}{Apuntado, efecto y golpe}
+\detalles El joystick derecho gira el apuntado (con el grip derecho, ajuste fino) y el joystick izquierdo elige el efecto: el punto de golpe sobre la blanca, lateral o arriba/abajo (seguir o retroceso). Al mantener el gatillo la potencia sube y baja en un ciclo de 1,2~s; al soltarlo, el taco golpea. B cancela la carga. La carga solo empieza con una pulsación nueva: si el gatillo ya estaba apretado al empezar a apuntar, hay que soltarlo antes. Hay que esperar a que las bolas se detengan para volver a tirar.
+
+La velocidad de salida de la blanca crece con el cuadrado de la potencia $p \in [0,1]$, para dar más precisión a los golpes suaves:
+\[
+  v(p) = v_{\min} + (v_{\max} - v_{\min})\,p^{2}, \qquad v_{\min} = 0{,}25~\text{m/s},\quad v_{\max} = 7{,}5~\text{m/s}.
+\]
+El efecto desplaza el punto de contacto hasta 0,55 radios del centro de la blanca.
+
+\comofunciona \code{SeatedCueController} gestiona el apuntado y la carga; \code{AimHud} muestra la barra de potencia y el indicador de efecto. \code{CueStrike} calcula el punto de contacto y aplica un impulso $m\,v$ en ese punto (\code{AddForceAtPosition}); el desplazamiento respecto al centro genera el giro que produce el efecto. El rival usa exactamente el mismo \code{CueStrike}, de modo que ambos juegan con la misma física.
+\cambio{El prototipo solo permitía golpes centrales, sin efecto, y detectaba el contacto de la punta del taco entre dos pasos de física (\code{CueStrikeController}). Ahora el golpe se aplica directamente y hay efecto.}
+\end{mecanica}
+
+\subsection{Mecánica \#3 -- Simulación física de bolas y troneras}
+\label{mec:fisica}
+\begin{mecanica}{Simulación física de bolas y troneras}
+\detalles Las 16 bolas tienen medidas reglamentarias y usan el motor de físicas de Unity. Las troneras capturan las bolas por posición: cuando el centro de una bola entra en el radio de captura de una tronera, la bola cae y desaparece de la mesa. Si cae la blanca, o sale de la mesa, es falta y el rival recibe bola en mano. Las bolas que saltan fuera de la mesa también se registran.
+
+\begin{center}
+\small
+\begin{tabularx}{0.92\linewidth}{@{}LP{5.6cm}@{}}
+  \toprule
+  \textbf{Parámetro} & \textbf{Valor} \\
+  \midrule
+  Radio de las bolas & 28,575~mm (2\,1/4~pulgadas) \\
+  Masa de las bolas & 0,17~kg (todas iguales) \\
+  Rebote (bola / banda / paño) & 0,93 / 0,80 / 0 \\
+  Fricción (bola / paño / banda) & 0,05 / 0,20 / 0,15 \\
+  Deceleración por rodadura (mesa clásica) & 0,16~m/s$^2$ \\
+  Velocidad por debajo de la cual la bola se detiene & 0,012~m/s \\
+  Superficie de la mesa clásica & 2,235 $\times$ 1,118~m \\
+  Altura del paño & 0,785~m \\
+  Radio de captura de las troneras (clásica) & 7,2~cm en las esquinas, 6,4~cm en el centro \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\comofunciona \code{Ball} configura el \code{Rigidbody} de cada bola y añade la resistencia a la rodadura, la parada limpia y la captura en troneras (por posición, no con agujeros en el collider). \code{BallSet} coloca las 16 bolas en el triángulo estándar de bola 8 (la 8 en el centro, una lisa y una rayada en las esquinas traseras) y comprueba si una posición está libre. \code{TableGeometry} calcula el contorno de la mesa (rectángulo, círculo o polígono), las troneras y los puntos de saque. \code{Cushion} marca las bandas y \code{ShotTracker} registra los eventos del tiro para las reglas.
+\cambio{En el prototipo la blanca pesaba 130~g y las de color 90~g, y embocar la blanca no era falta (rebotaba y se recolocaba). Ahora todas las bolas pesan lo mismo y la blanca dentro es falta.}
+\end{mecanica}
+
+\subsection{Mecánica \#4 -- Reglas de bola 8 y rival con IA}
+\begin{mecanica}{Reglas de bola 8 y rival con IA}
+\detalles Se juega bola 8 con reglas de bar simplificadas:
+\begin{itemize}
+  \item \textbf{Saque:} la mesa queda abierta aunque se meta una bola; si se mete la 8 en el saque, se vuelve a colocar.
+  \item \textbf{Mesa abierta:} el primer tiro legal que mete una bola asigna ese grupo (lisas o rayadas) al tirador.
+  \item \textbf{Falta:} blanca dentro o fuera de la mesa, no tocar ninguna bola, tocar primero una bola que no es del grupo propio, o que tras el contacto ninguna bola toque banda y no se meta nada. Toda falta da bola en mano al rival.
+  \item \textbf{Victoria:} meter la 8 sin falta cuando ya no quedan bolas del grupo propio. Se pierde si se mete la 8 antes de tiempo o con falta.
+\end{itemize}
+
+El rival piensa, camina hasta la blanca, alinea el taco a la vista del jugador y golpea. La dificultad no cambia la mesa, sino la puntería del rival:
+
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+  \toprule
+  \textbf{Dificultad} & \textbf{Error de ángulo ($\sigma$)} & \textbf{Error de potencia ($\sigma$)} & \textbf{Elige entre} \\
+  \midrule
+  Fácil   & 2,4\textdegree & 22\,\% & los 3 mejores tiros \\
+  Normal  & 1,0\textdegree & 10\,\% & los 2 mejores tiros \\
+  Difícil & 0,3\textdegree & 4\,\%  & el mejor tiro \\
+  \bottomrule
+\end{tabular}
+\end{center}
+En el saque el error de ángulo se reduce al 30\,\%. Cada nivel de la campaña fija la dificultad de su rival (Tabla~\ref{tab:niveles}); en la partida rápida la elige el jugador.
+
+\comofunciona \code{EightBallRules} evalúa cada \code{ShotRecord}. \code{AIShotPlanner} busca el mejor tiro con la técnica de la \emph{bola fantasma}: para cada bola objetivo y cada tronera calcula dónde debe estar la blanca en el contacto, comprueba que los caminos estén libres y puntúa por ángulo de corte y distancias, con geometría analítica y sin \emph{raycasts}. \code{AIOpponent} añade el error gaussiano según la dificultad (y compensa rarezas como el nitro) y anima al rival: piensa (0,7~s), camina (1,1~s), apunta (1,3~s), retrocede el taco (0,55~s) y golpea. \code{RivalController} reproduce sus animaciones y frases.
+\cambio{El prototipo usaba la dificultad para cambiar el diámetro de las troneras (Fácil 17~cm, Normal 15~cm, Difícil 13~cm) mediante \code{DifficultyMenu} y \code{PocketDifficultyController}. Ahora la dificultad es la del rival y cada mesa tiene sus propias troneras.}
+\end{mecanica}
+
+\subsection{Mecánica \#5 -- Ayudas al jugador}
+\begin{mecanica}{Línea guía, HUD de apuntado y bola en mano}
+\detalles
+\begin{itemize}
+  \item \textbf{Línea guía:} muestra el recorrido de la blanca hasta la primera bola o banda, una «bola fantasma» en el punto de contacto y la dirección de salida de la bola golpeada. Se puede desactivar en Opciones.
+  \item \textbf{HUD de apuntado:} barra de potencia e indicador de efecto, flotando junto a la blanca y orientados hacia el jugador.
+  \item \textbf{Bola en mano:} tras una falta del rival, el jugador mueve una blanca fantasma con el joystick (en relación con hacia dónde mira) y la coloca con el gatillo. La blanca se ve verde si el sitio es válido y roja si se solapa con otra bola, queda fuera del paño o cae dentro de un obstáculo. Colocarla ya no dispara el tiro; con B se puede volver a colocar antes de tirar.
+  \item \textbf{Opciones:} dificultad, línea guía, viñeta de confort y volumen; se guardan entre sesiones.
+\end{itemize}
+\comofunciona \code{GuideLine} dibuja la predicción (la salida de la blanca se aproxima perpendicular a la bola golpeada); \code{AimHud} muestra potencia y efecto; \code{CueBallPlacer} valida la posición con \code{BallSet} y \code{TableGeometry}; \code{GameSettings} guarda las opciones en \code{PlayerPrefs}.
+\end{mecanica}
+
+\subsection{Mecánica \#6 -- Rarezas}
+\label{mec:rarezas}
+Las rarezas son las modalidades experimentales del juego. Cada nivel de la campaña tiene la suya y en la partida rápida se pueden elegir sueltas.
+
+\begin{xltabular}{\textwidth}{@{}P{2.9cm}LP{2.6cm}@{}}
+  \caption{Rarezas implementadas.}\label{tab:rarezas}\\
+  \toprule
+  \textbf{Rareza} & \textbf{Efecto} & \textbf{Dónde aparece} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Rareza} & \textbf{Efecto} & \textbf{Dónde aparece} \\
+  \midrule
+  \endhead
+  Armadillo & La blanca es un armadillo hecho bola. Tras cada tiro se despierta, se desenrolla, camina hasta otro punto libre del paño y se vuelve a enrollar: el siguiente tiro se juega desde allí. & Nivel 2 \\
+  Pinball & Los topes de goma lanzan las bolas que los tocan, con un destello de luz y una campanilla. & Nivel 3; mesas con topes \\
+  Paño helado & El paño casi no frena: las bolas patinan de banda a banda y el paño se ve escarchado. & Nivel 4; caos \\
+  Bolas congeladas & Cada pocos turnos una bola queda atrapada en un bloque de hielo y hace de obstáculo hasta descongelarse. Nunca se congelan la 8 ni la blanca, y cada jugador conserva al menos 2 bolas libres. & Nivel 4; caos \\
+  Troneras lunares & Solo 2 troneras están despiertas (brillan en violeta) y cambian cada turno, como las fases de la luna. Las dormidas son portales que devuelven la bola por otra tronera. & Nivel 5; caos \\
+  Nitro & La blanca sale un 50\,\% más rápida (máximo 9~m/s), suena el turbo y deja una estela de llama. La IA lo tiene en cuenta y pega más suave. & Partida rápida; caos \\
+  Derrape & El paño tiene «peralte»: las bolas en movimiento tuercen hacia un lado, sorteado y anunciado al activarse. & Partida rápida; caos \\
+  Coches teledirigidos & Tres miniaturas de los coches de la banda salen de boxes cada pocos turnos, dan una vuelta siguiendo la línea de carrera y empujan las bolas que encuentran. Mientras corren, las troneras no se tragan bolas. & Nivel 7; solo mesa circuito \\
+  Caos & Cada turno se activa otra rareza al azar entre las compatibles con la mesa; cuando al jugador del turno solo le queda la 8, se activan dos a la vez. & Nivel 7 \\
+  \bottomrule
+\end{xltabular}
+
+\begin{mecanica}{La Gran Final: entrada de Kanjo y su banda}
+\detalles Al empezar el nivel 7 se oye un motor; el deportivo de Kanjo revienta la pared del bar, los cascotes salen volando y el coche frena derrapando dentro. Kanjo baja y camina hacia la mesa mientras sus dos colegas entran por el boquete y aparcan con las luces de bajos encendidas. A mitad de partida, una vez, uno de ellos sale derrapando y embiste la cabecera de la mesa: las bolas se sacuden hacia el otro lado.
+
+Por comodidad en realidad virtual, la cámara no se mueve durante la embestida: el jugador es llevado a un lateral, el golpe se nota como vibración en el mando y las troneras no se tragan nada durante la sacudida. Las luces de emergencia suben y bajan con un pulso suave, sin destellos bruscos.
+\comofunciona \code{KanjoEntrance} se monta como rareza y se ejecuta en el primer turno; \code{KanjoCrew} gestiona la llegada y la embestida; \code{PocketGuard} desactiva las troneras mientras las bolas se mueven fuera de un tiro (embestida y coches teledirigidos), para que la partida no se decida sin que nadie haya tirado; \code{HazardLights} anima las luces.
+\end{mecanica}
+
+\subsection{Mecánica \#7 -- Mesas alternativas}
+\label{mec:mesas}
+Todas las mesas conservan la construcción de una mesa de billar tradicional (baranda de madera, bandas de paño, troneras, patas); la temática va en la forma, la paleta y los detalles.
+
+\begin{xltabular}{\textwidth}{@{}P{2.6cm}P{3.1cm}LP{1.3cm}@{}}
+  \caption{Mesas del juego.}\label{tab:mesas}\\
+  \toprule
+  \textbf{Mesa} & \textbf{Forma y medidas} & \textbf{Temática y obstáculos} & \textbf{Niveles} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Mesa} & \textbf{Forma y medidas} & \textbf{Temática y obstáculos} & \textbf{Niveles} \\
+  \midrule
+  \endhead
+  Clásica & Rectangular, 2,235 $\times$ 1,118~m, 6 troneras & Mesa de bar tradicional, sin obstáculos. & 1, 2, 4 \\
+  Circular «Club inglés» & Circular, radio 1,07~m & Paño burdeos, nogal, latón, troneras de cuero y diamantes de nácar; topes de goma tipo \emph{bumper pool}. & 3 \\
+  Estrella «Mística» & Estrella de cinco puntas, una tronera en cada punta & Paño índigo con sol, lunas y estrellas plateadas; wengué, plata y cristales de amatista que se encienden con las troneras lunares. & 5 \\
+  Minigolf & Rectangular, 2,80 $\times$ 1,40~m & Césped, caoba, verde inglés y latón; molino con túnel y aspas giratorias, faro en un lago, troncos, rocas y búnkeres de arena. & 6 \\
+  Circuito nocturno & Estadio de 2,9 $\times$ 1,5~m con isla central & Estética \emph{Tokyo night}: neón y bordillos; isla central, tres pilas de neumáticos que hacen de topes y una línea de carrera para los coches teledirigidos. & 7 \\
+  \bottomrule
+\end{xltabular}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{mesas/MesaBillar.png}\caption{Clásica}\end{subfigure}\hfill
+  \begin{subfigure}[b]{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{mesas/MesaCircular.png}\caption{Circular «Club inglés»}\end{subfigure}\hfill
+  \begin{subfigure}[b]{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{mesas/MesaEstrella.png}\caption{Estrella «Mística»}\end{subfigure}\\[6pt]
+  \begin{subfigure}[b]{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{mesas/MesaMinigolf.png}\caption{Minigolf}\end{subfigure}\hspace{0.04\textwidth}
+  \begin{subfigure}[b]{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{mesas/MesaCircuito.png}\caption{Circuito nocturno}\end{subfigure}
+  \caption{Las cinco mesas, modeladas en Blender.}
+  \label{fig:mesas}
+\end{figure}
+
+\begin{mecanica}{Cómo se integra una mesa}
+\comofunciona Cada mesa se modela en Blender con un script propio y se exporta como \code{.fbx} junto con un archivo \code{<Mesa>\_geometria.json} que describe su contorno, troneras, puntos de saque, obstáculos y, en el circuito, la línea de carrera. En Unity, \code{TableImporter} y \code{BillarBuilder} convierten ese JSON en un \code{TableDefinition}, y \code{TableGeometry} lo usa durante la partida. Los obstáculos (topes, molino, faro, troncos, neumáticos) están en una capa de física propia, \emph{Obstaculos}, y las aspas del molino son un cuerpo cinemático que empuja las bolas (\code{WindmillSpinner}).
+\end{mecanica}
+
+\subsection{Mecánica \#8 -- Desafíos y progresión}
+\begin{mecanica}{Desafíos, estrellas, trofeos y guardado}
+\detalles Los desafíos son retos de uno a pocos tiros con las bolas ya colocadas. Se ganan con \estrella\estrella\estrella{} si se resuelven en los tiros previstos (el «par»), \estrella\estrella{} con un tiro más y \estrella{} con dos más. Se pierden con la blanca dentro, al incumplir una condición, al meter la 8 cuando no toca o al agotar los tiros.
+
+En la campaña, cada nivel ganado coloca su trofeo en la vitrina del bar; cuando todos los desafíos tienen al menos una estrella aparece además la «tiza de oro». Los trofeos que faltan se ven como siluetas oscuras.
+\comofunciona \code{ChallengeDefinition} describe cada desafío (posiciones de las bolas, objetivo, par y máximo de tiros) y \code{ChallengeRules} lo evalúa; \code{PocketMarker} marca con un haz dorado la tronera obligatoria. \code{SaveSystem} guarda el progreso (estrellas y trofeos) en \code{billar\_progreso.json} dentro de \code{Application.persistentDataPath}.
+\end{mecanica}
+
+\begin{xltabular}{\textwidth}{@{}P{0.6cm}P{3.6cm}L@{}}
+  \caption{Los 19 desafíos.}\label{tab:desafios}\\
+  \toprule
+  \textbf{\#} & \textbf{Desafío} & \textbf{Objetivo} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{\#} & \textbf{Desafío} & \textbf{Objetivo} \\
+  \midrule
+  \endhead
+  1  & Calentamiento & Mete la 1. Fácil\ldots{} ¿no? \\
+  2  & Tronera marcada & Mete la 3 en la tronera que brilla. \\
+  3  & Por la banda & Mete la 5 haciendo que toque al menos una banda antes de entrar. \\
+  4  & Combinación & Toca primero la 2 para que ella meta la 8 en la tronera que brilla. \\
+  5  & En orden & Mete la 9, luego la 10 y luego la 11, en ese orden. \\
+  6  & Ni rozar la 8 & Mete la 6 y la 7. Si cae la 8, se acabó. \\
+  7  & Mesa redonda & Mete la 12 y la 13 en la mesa del club inglés. \\
+  8  & Rebote loco & Mete la 6 en un tiro en el que alguna bola toque un tope. \\
+  9  & Multibola & Toca 3 topes y mete la 5 en el mismo tiro. \\
+  10 & Patinaje artístico & El paño casi no frena: mete la 4 sin que la blanca la siga. \\
+  11 & Doble en el hielo & Mete la 13 por una banda en el paño helado. \\
+  12 & Cinco puntas & Mete la 1 y la 2 en la mesa mística. \\
+  13 & Tronera despierta & Solo las troneras encendidas se tragan bolas. Mete la 7. \\
+  14 & Viaje astral & Haz que una bola cruce un portal (una tronera dormida) y mete la 14. \\
+  15 & Hoyo en uno & Mete la 8 en la tronera que brilla al primer tiro, esquivando las rocas. \\
+  16 & El túnel del molino & Haz pasar una bola por el túnel del molino y mete la 9. \\
+  17 & Golpe de tronco & Mete la 11 haciendo que rebote antes en una banda o un obstáculo. \\
+  18 & Chicane & La 4 está en la otra recta: rodea la isla por la curva y métela. \\
+  19 & Nitro en la recta & Con nitro la blanca sale disparada. Mete la 9 sin pasarte. \\
+  \bottomrule
+\end{xltabular}
+
+% =====================================================================
+\section{Estilo gráfico}
+\label{sec:estilo}
+% =====================================================================
+
+\subsection{Dirección general}
+El estilo separa dos capas, de acuerdo con el principio «el billar es serio, el mundo no»:
+\begin{itemize}
+  \item \textbf{El mundo 3D:} modelos estilizados de formas sencillas y colores planos, todos hechos en Blender. Los escenarios son cálidos y en penumbra, con la luz concentrada en la mesa (la lámpara de la mesa es la única luz con sombras) y carteles de neón. Cada escenario tiene su propio ajuste de iluminación, y el bar de la final cambia a neones, farolillos y luces de emergencia.
+  \item \textbf{La interfaz:} «La tirada de lotería». Una baraja de lotería clavada en el bar: cada nivel es una carta numerada con su personaje y su nombre; todo lo demás son tiras de la misma cartulina, con el mismo marco de tinta grueso y una placa roja numerada, sobre un tablero de nogal con tornillos de latón. Es un objeto del local, no una pantalla de móvil.
+\end{itemize}
+
+\subsection{Paleta de la interfaz}
+Tres tintas planas de imprenta sobre cartulina crema y tinta casi negra, sin degradados ni transparencias decorativas.
+
+\begin{center}
+\small
+\begin{tabular}{@{}clll@{}}
+  \toprule
+  & \textbf{Color} & \textbf{Hex} & \textbf{Uso} \\
+  \midrule
+  \muestra{rojo}      & Rojo Lotería   & \code{\#D23B2E} & Placas numeradas, sombra de los titulares, máxima potencia \\
+  \muestra{azul}      & Azul Reverso   & \code{\#2F5DA8} & Reverso de las cartas; paneles de pausa, fin y créditos \\
+  \muestra{oro}       & Oro de Foco    & \code{\#E8B92F} & Elemento enfocado, jugador con turno en la pizarra \\
+  \muestra{cartulina} & Cartulina      & \code{\#F3EBD8} & Fondo de cartas, filas y mensajes \\
+  \muestra{tinta}     & Tinta          & \code{\#1C1A17} & Texto y marcos \\
+  \muestra{tiza}      & Tiza           & \code{\#EDEBE0} & Texto del marcador de pizarra \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Tipografía y reglas de legibilidad}
+\begin{itemize}
+  \item \textbf{Alfa Slab One}, en mayúsculas, para titulares y números (estilo de cartel).
+  \item \textbf{Archivo} SemiBold y ExtraBold para las frases.
+  \item El foco se indica con relleno oro \emph{y} elevación sobre una sombra suave (las cartas suben 40~mm, crecen un 12\,\% y se inclinan 8\textdegree{} hacia la cabeza), nunca solo con color.
+  \item Se descartan el panel oscuro semitransparente típico de los juegos de Quest, los degradados, el cristal, los desenfoques y los iconos hechos con caracteres Unicode o emoji.
+  \item Texto legible a distancia de realidad virtual: sin pesos finos, con alto contraste y sin blanco puro sobre negro puro. El jugador ve el menú a unos 1,3~m.
+  \item Todo está hecho como recurso (prefabs, sprites, fuentes y modelos de Blender); los menús no se generan por código.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.49\textwidth}\centering
+    \includegraphics[width=\linewidth]{entorno/Bar.png}\caption{El bar (menú y niveles 1, 2 y 6)}\end{subfigure}\hfill
+  \begin{subfigure}[b]{0.49\textwidth}\centering
+    \includegraphics[width=\linewidth]{entorno/BarArtico.png}\caption{El bar ártico (niveles 4 y 5)}\end{subfigure}\\[6pt]
+  \begin{subfigure}[b]{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{entorno/TableroLoteria.png}\caption{Tablero de lotería}\end{subfigure}\hfill
+  \begin{subfigure}[b]{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{entorno/Vitrina.png}\caption{Vitrina de trofeos}\end{subfigure}\hfill
+  \begin{subfigure}[b]{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{entorno/Pizarra.png}\caption{Pizarra del marcador}\end{subfigure}
+  \caption{Escenarios y elementos de la interfaz integrados en el bar.}
+  \label{fig:entorno}
+\end{figure}
+
+% =====================================================================
+\section{Recursos necesarios}
+% =====================================================================
+
+\subsection{3D}
+Todos los modelos se hacen en Blender, cada uno con su archivo \code{.blend} de respaldo en \code{Modelos3D/<Carpeta>/<Nombre>/}. Se generan con scripts de Python (\code{Modelos3D/\_scripts/generar\_todo.py}) y se exportan a \code{.fbx}; después, la opción de menú \emph{Billar $\to$ Construir escenas} de Unity reconstruye escenas y datos. Al importar, \code{BlenderMaterialImport} completa lo que el FBX no transmite (metalicidad por nombre de material y emisión de los neones).
+
+\begin{description}[leftmargin=0pt,labelsep=0.5em]
+  \item[Personajes:] Tex el Vaquero, Tex Golfista, Don Pingüino, Kanjo, el Oso comentarista y el Armadillo (en bola y andando). La presencia del jugador en la mesa se representa con el taco; no hay avatar.
+  \item[Entornos:] bar principal (menú y niveles 1, 2 y 6), bar de noche (nivel 3), bar ártico y bar ártico con aurora (niveles 4 y 5) y bar tomado por la banda con estética \emph{Tokyo night}, con la pared rota (nivel 7).
+  \item[Mesas:] clásica, circular, estrella, minigolf y circuito nocturno (Sección~\ref{mec:mesas}).
+  \item[Elementos de juego:] taco, bolas, troneras y bandas, lámpara de mesa, topes, molino, bloque de hielo.
+  \item[Interfaz y decoración:] marco del menú y tablero de lotería, pizarras del marcador, vitrina y trofeos, mobiliario del bar.
+  \item[Final:] deportivo de Kanjo, dos coches de la banda, coches teledirigidos y su mando, y la pared rota. El rifle-taco de Kanjo se modeló, pero se retiró del juego.
+\end{description}
+
+\subsection{Sonido}
+La versión inicial no tenía sonido por temas de derechos de autor. La iteración actual lo resuelve usando solo grabaciones reales con licencia libre: ningún sonido se genera por código. El origen, el autor, la licencia y los recortes de cada archivo están documentados en \code{Assets/\_Billar/Audio/FUENTES.md}; los originales se conservan sin tocar en \code{Audio\_origen/}, y los autores aparecen en los créditos.
+
+\begin{table}[H]
+\centering
+\caption{Sonidos ambientales.}
+\small
+\begin{tabularx}{\textwidth}{@{}P{3.6cm}LP{3.8cm}@{}}
+  \toprule
+  \textbf{Sonido} & \textbf{Uso} & \textbf{Origen y licencia} \\
+  \midrule
+  Música de fondo «El problema» & Suena en todas las escenas y continúa entre ellas; baja durante los jingles de victoria y derrota. & Aportada por el equipo \\
+  Ambiente de bar & Murmullo de fondo del bar, en bucle. & «Colombian billar pool bar», usbmed, Freesound, CC-BY~4.0 \\
+  Voces de personajes & Sílabas de galimatías para los rivales y el oso. & Freesound, CC0 \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Sonidos del juego (efectos CC0 de Freesound; cada evento elige al azar entre sus variaciones).}
+\small
+\begin{tabularx}{\textwidth}{@{}P{4.4cm}L@{}}
+  \toprule
+  \textbf{Evento} & \textbf{Descripción} \\
+  \midrule
+  Golpe del taco & 3 variaciones. \\
+  Colisiones entre bolas & 6 variaciones. \\
+  Rebotes contra las bandas & 4 variaciones. \\
+  Bolas entrando en las troneras & 3 variaciones. \\
+  Rodar & Bucle cuyo volumen sube con la velocidad de las bolas en la mesa. \\
+  Selección e interacción & Mover y aceptar en los menús. \\
+  Victoria y derrota & Jingles de fin de partida. \\
+  Público & Aplausos y «oooh» de decepción. \\
+  Falta & Zumbador. \\
+  Rarezas & Hielo, portal, tope, turbo del nitro, motor, choque de coche y cascotes. \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Código}
+\label{sec:codigo}
+El código está en \code{Assets/\_Billar/Scripts/}, organizado por carpetas. Niveles, mesas, rivales y desafíos son \emph{ScriptableObjects} en \code{Assets/\_Billar/Data/}, y cada partida se monta al cargar la escena según el nivel elegido (\code{MatchSetup} $\to$ \code{MatchBootstrap}).
+
+\small
+\begin{xltabular}{\textwidth}{@{}P{4.6cm}L@{}}
+  \toprule
+  \textbf{Script} & \textbf{Función} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Script} & \textbf{Función} \\
+  \midrule
+  \endhead
+  \multicolumn{2}{@{}l}{\textbf{\textcolor{azul}{Core/ --- núcleo, datos y audio}}} \\
+  \code{BillarInput.cs} & Entrada unificada: mandos del Quest (\code{OVRInput}) con teclado de respaldo en el editor. \\
+  \code{MatchSetup.cs}, \code{MatchBootstrap.cs} & La partida elegida en el menú y su montaje en el escenario: mesa, rival, rarezas, iluminación, textos y modo. \\
+  \code{LevelDefinition.cs}, \code{ChallengeDefinition.cs}, \code{RivalProfile.cs} & Datos de niveles, desafíos y rivales. \\
+  \code{GameAssets.cs} & Catálogo de niveles, mesas, rivales y prefabs de rarezas. \\
+  \code{ModifierInfo.cs} & Nombres de las rarezas y su compatibilidad con cada mesa. \\
+  \code{GameSettings.cs}, \code{SaveSystem.cs} & Opciones del jugador y progreso guardado. \\
+  \code{SceneLoader.cs}, \code{VenueLighting.cs} & Cambio de escena con fundido; iluminación de cada escenario. \\
+  \code{BillarAudio.cs}, \code{SoundBank.cs}, \code{JukeboxMusic.cs} & Efectos, ambiente y música de fondo. \\
+  \code{BillarLayers.cs} & Capas de física (incluida la de obstáculos). \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textbf{\textcolor{azul}{Cue/ --- taco y golpe}}} \\
+  \code{SeatedCueController.cs} & Apuntado, efecto y carga en modo sentado. \\
+  \code{CueStrike.cs} & Aplica el golpe a la blanca; lo comparten jugador e IA. \\
+  \code{CueVisual.cs} & Taco visible: retroceso y animación del golpe. \\
+  \code{GuideLine.cs} & Línea guía de apuntado con bola fantasma. \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textbf{\textcolor{azul}{Table/ --- mesa y bolas}}} \\
+  \code{Ball.cs}, \code{BallSet.cs} & Física de cada bola, captura en troneras; las 16 bolas y su colocación. \\
+  \code{TableDefinition.cs}, \code{TableGeometry.cs} & Datos y geometría de la mesa en juego. \\
+  \code{Cushion.cs}, \code{ShotTracker.cs} & Bandas; registro de los eventos del tiro. \\
+  \code{WindmillSpinner.cs} & Aspas del molino del minigolf. \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textbf{\textcolor{azul}{Rules/ --- reglas y turnos}}} \\
+  \code{TurnManager.cs} & Orquesta la partida y llama a las rarezas. \\
+  \code{GameRules.cs}, \code{EightBallRules.cs}, \code{FreePlayRules.cs}, \code{ChallengeRules.cs} & Reglas de cada modo. \\
+  \code{LevelModifier.cs}, \code{ShotRecord.cs} & Base de las rarezas; datos de un tiro. \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textbf{\textcolor{azul}{AI/ --- rival}}} \\
+  \code{AIShotPlanner.cs} & Elección del tiro por bola fantasma. \\
+  \code{AIOpponent.cs} & Turno del rival con error según la dificultad. \\
+  \code{RivalController.cs} & Animaciones y frases del rival. \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textbf{\textcolor{azul}{Levels/ --- rarezas y escenas especiales}}} \\
+  \code{ArmadilloCueBall.cs}, \code{PinballBumpers.cs}, \code{IcyFelt.cs}, \code{FrozenBalls.cs}, \code{MoonPockets.cs}, \code{NitroBoost.cs}, \code{DriftFelt.cs}, \code{RcCars.cs}, \code{ChaosMode.cs} & Una clase por rareza (Tabla~\ref{tab:rarezas}). \\
+  \code{ModifierFactory.Impl.cs} & Crea las rarezas para el montaje de la partida y el modo caos. \\
+  \code{KanjoEntrance.cs}, \code{KanjoCrew.cs}, \code{HazardLights.cs} & Entrada de Kanjo, banda, embestida y luces de la final. \\
+  \code{PocketGuard.cs}, \code{PocketMarker.cs} & Troneras desactivadas durante escenas; tronera marcada en desafíos. \\
+  \code{BearCommentator.cs}, \code{Confetti.cs} & Oso comentarista; confeti de victoria. \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textbf{\textcolor{azul}{Player/ --- jugador}}} \\
+  \code{TableViewRig.cs} & Cámara detrás de la blanca y vista libre. \\
+  \code{CueBallPlacer.cs} & Bola en mano. \\
+  \code{ComfortOverlay.cs} & Viñeta y parpadeo de confort. \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textbf{\textcolor{azul}{UI/ --- interfaz en el espacio 3D}}} \\
+  \code{MainMenuUI.cs}, \code{MenuNavigator.cs}, \code{LoteriaCard.cs} & Menú principal, navegación con joystick y cartas de lotería. \\
+  \code{PauseMenu.cs}, \code{CreditsRoll.cs} & Pausa, fin de partida con estrellas y créditos. \\
+  \code{Scoreboard.cs}, \code{ScoreboardMirror.cs} & Marcador de pizarra y sus copias en cada pared. \\
+  \code{AimHud.cs}, \code{Toast.cs}, \code{SpeechBubble.cs} & HUD de apuntado, mensajes breves y bocadillos. \\
+  \code{TrophyCase.cs}, \code{UiGlyphs.cs}, \code{FaceHeadOnStart.cs} & Vitrina de trofeos, iconos en el texto y colocación de menús. \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textbf{\textcolor{azul}{Editor/ --- herramientas del proyecto}}} \\
+  \code{BillarBuilder*.cs} & Genera escenas, datos, mesas, menús y desafíos (\emph{Billar $\to$ Construir escenas}). \\
+  \code{TableImporter.cs}, \code{MiniJson.cs} & Lee la geometría de las mesas exportada desde Blender. \\
+  \code{BlenderMaterialImport.cs} & Ajusta los materiales al importar los FBX. \\
+  \code{BillarApk.cs} & Exporta la APK con número de versión, la registra en el historial y la instala en el Quest. \\
+  \bottomrule
+\end{xltabular}
+\normalsize
+
+\subsection{Animación}
+La versión inicial no tenía animaciones. La iteración actual incluye:
+\begin{itemize}
+  \item \textbf{Rivales:} reposo, caminar, apuntar, celebrar y enfado, según lo que pasa en la partida.
+  \item \textbf{Armadillo:} desenrollarse, caminar por el paño y volver a enrollarse.
+  \item \textbf{Oso comentarista:} movimiento de la mandíbula mientras habla.
+  \item \textbf{Gran Final:} el deportivo atravesando la pared con cascotes y derrape, la llegada de la banda, la embestida a la mesa y los coches teledirigidos recorriendo la pista.
+  \item \textbf{Elementos de juego:} retroceso y golpe del taco, aspas del molino, bloques de hielo y destellos de los topes.
+  \item \textbf{Interfaz:} cartas que se elevan, se inclinan y se voltean; paneles con fundido; créditos que suben.
+  \item \textbf{Efectos:} confeti al ganar, estela de llama del nitro y luces de emergencia con pulso suave.
+\end{itemize}
+Las animaciones de manos y mandos previstas inicialmente no son necesarias en el modo sentado.
+
+% =====================================================================
+\section{Cronograma y hitos}
+\label{sec:cronograma}
+% =====================================================================
+Se mantienen los objetivos del plan inicial, con su estado en la compilación v1.1.0 (\hecho{} cumplido, \pendiente{} pendiente).
+
+\begin{mecanica}{Objetivo \#1 -- Preparación y configuración del proyecto \hfill (1 semana)}
+\begin{itemize}[nosep]
+  \item[\hecho] Hito 1: configuración del proyecto en Unity 6 y URP.
+  \item[\hecho] Hito 2: integración de Meta XR SDK (con OpenXR).
+  \item[\hecho] Hito 3: configuración del sistema de interacción y seguimiento VR.
+  \item[\hecho] Hito 4: preparación del entorno de pruebas sin visor (controles de teclado en el editor, en lugar del Meta XR Simulator).
+\end{itemize}
+\end{mecanica}
+
+\begin{mecanica}{Objetivo \#2 -- Producto mínimo viable (MVP) \hfill (2 semanas)}
+\begin{itemize}[nosep]
+  \item[\hecho] Hito 1: construcción de una mesa de billar funcional.
+  \item[\hecho] Hito 2: implementación de bolas y sistema de físicas.
+  \item[\hecho] Hito 3: implementación de interacción con el taco.
+  \item[\hecho] Hito 4: ejecución de golpes y detección de colisiones.
+  \item[\hecho] Hito 5: implementación de las troneras.
+\end{itemize}
+\textbf{Resultado esperado:} una mesa de billar funcional en la que el jugador pueda interactuar y realizar golpes dentro de un entorno VR.
+\end{mecanica}
+
+\begin{mecanica}{Objetivo \#3 -- Versión Alpha \hfill (2 semanas)}
+\begin{itemize}[nosep]
+  \item[\hecho] Hito 1: implementación de reglas básicas del billar (bola 8).
+  \item[\hecho] Hito 2: sistema de turnos y puntuación (rival con IA, marcador y estrellas).
+  \item[\hecho] Hito 3: construcción de la sala de billar (cinco escenarios).
+  \item[\hecho] Hito 4: implementación de menús e interfaz (interfaz de lotería).
+  \item[\hecho] Hito 5: integración de sonidos y efectos visuales.
+\end{itemize}
+\textbf{Resultado esperado:} una experiencia jugable que permita completar partidas utilizando las mecánicas principales.
+\end{mecanica}
+
+\begin{mecanica}{Objetivo \#4 -- Versión Beta \hfill (1 a 2 semanas) --- en curso}
+\begin{itemize}[nosep]
+  \item[\hecho] Hito 1: ajustes de precisión en las físicas.
+  \item[\hecho] Hito 2: mejoras en la interacción VR (modo sentado, confort, bola en mano).
+  \item[\hecho] Hito 3: corrección de errores (con pruebas automatizadas).
+  \item[\pendiente] Hito 4: pruebas de usabilidad y comodidad en el visor.
+\end{itemize}
+\textbf{Resultado esperado:} una versión estable que permita evaluar la experiencia completa y detectar problemas de interacción o rendimiento.
+\end{mecanica}
+
+\begin{mecanica}{Objetivo \#5 -- Juego completo / entrega final \hfill (1 semana)}
+\begin{itemize}[nosep]
+  \item[\hecho] Hito 1: integración de las funcionalidades terminadas.
+  \item[\pendiente] Hito 2: revisión general del apartado visual y sonoro.
+  \item[\pendiente] Hito 3: pruebas finales.
+  \item[\pendiente] Hito 4: generación de la compilación final.
+  \item[\pendiente] Hito 5: documentación y presentación del proyecto (este documento forma parte de ella).
+\end{itemize}
+\end{mecanica}
+
+\subsection{Historial de compilaciones}
+Cada fase cerrada se exporta como APK para probarla en el visor. El registro está en \code{Builds/historial.txt}.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}P{1.6cm}P{2.6cm}P{1.8cm}L@{}}
+  \toprule
+  \textbf{Versión} & \textbf{Fecha} & \textbf{Tamaño} & \textbf{Notas} \\
+  \midrule
+  v0.1.2 & 2 dic 2026 & --- & Fallida: Windows bloqueaba bibliotecas del módulo Android de Unity (Smart App Control). \\
+  v0.1.4 & 6 dic 2026 & 77,9~MB & Primera compilación correcta registrada. \\
+  v0.1.5 & 6 dic 2026 & 87,9~MB & \\
+  v0.1.6 & 6 dic 2026 & 90,0~MB & \\
+  v1.0.7 & 6 dic 2026 & 91,1~MB & \\
+  v1.0.8 & 7 dic 2026 & 96,2~MB & El juego pasa a llamarse «Billar» (antes «Billar Raro»). \\
+  v1.0.9 & 9 dic 2026 & 99,5~MB & \\
+  v1.1.0 & 9 dic 2026 & 100,6~MB & Iteración actual: Gran Final \emph{Tokyo night}, interfaz de lotería, nuevas rarezas (nitro, derrape, coches teledirigidos). \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Pruebas automatizadas}
+El proyecto tiene 35 pruebas automáticas (EditMode) en tres grupos, que cubren las reglas de bola 8, los desafíos, la práctica libre, la geometría de las cinco mesas y la pista del circuito, los obstáculos, los nombres de las rarezas, las troneras lunares, el banco de sonidos y el guardado de progreso.
+
+\subsection{Trabajo pendiente}
+\begin{itemize}
+  \item Pruebas de usabilidad y comodidad en el visor con jugadores nuevos.
+  \item Tutorial guiado en el nivel 1.
+  \item Iluminación precalculada (\emph{lightmaps}) de los escenarios.
+  \item Ajuste de la puntería de la IA para cada mesa alternativa.
+\end{itemize}
+
+% =====================================================================
+\appendix
+\section{Evolución respecto al documento inicial}
+\label{anx:evolucion}
+% =====================================================================
+
+\begin{xltabular}{\textwidth}{@{}P{3.0cm}LL@{}}
+  \toprule
+  \textbf{Aspecto} & \textbf{Documento inicial (v1.0)} & \textbf{Iteración actual (v1.1)} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Aspecto} & \textbf{Documento inicial (v1.0)} & \textbf{Iteración actual (v1.1)} \\
+  \midrule
+  \endhead
+  Nombre & Proyecto de billar VR («Billar Raro» durante el desarrollo). & «Billar». \\
+  Control & Locomoción con joysticks; modo sentado y modo de movimiento físico (taco siguiendo el mando). & Solo modo sentado: joystick para apuntar y efecto, gatillo para cargar y golpear, vista libre con A. \\
+  Golpe & Solo golpes centrales, sin efecto. & Efecto lateral, de seguir y de retroceso. \\
+  Bolas & Blanca de 130~g, bolas de color de 90~g. & Todas de 0,17~kg y 28,575~mm de radio. \\
+  Blanca en tronera & Rebotaba y se recolocaba, sin falta. & Falta con bola en mano para el rival. \\
+  Dificultad & Diámetro de las troneras (17 / 15 / 13~cm). & Puntería del rival con IA (Fácil, Normal, Difícil). \\
+  Reglas & Sin rival ni reglas completas. & Bola 8 de bar contra la IA; práctica libre; desafíos. \\
+  Historia & Sin narrativa. & Campaña ligera «El Torneo Bizarro»: 7 niveles con rivales. \\
+  Mesas & Mesa clásica; alternativas como idea futura. & Cinco mesas: clásica, circular, estrella, minigolf y circuito nocturno. \\
+  Modalidades experimentales & Idea futura; armadillos como idea sin implementar. & Nueve rarezas, entre ellas la blanca armadillo. \\
+  Interfaz & Menú de dificultad frente al visor. & Interfaz de lotería integrada en el bar, vitrina de trofeos, pizarras, bocadillos. \\
+  Sonido & Sin sonido, por derechos de autor. & Efectos CC0, ambiente CC-BY~4.0 y música propia, con origen documentado. \\
+  Animación & Sin animaciones. & Personajes, escenas de la final, interfaz y efectos animados. \\
+  Modelos 3D & Modelos importados; Blender para posibles modificaciones. & Todos los modelos hechos en Blender, con su \code{.blend} de respaldo. \\
+  Funciones retiradas & --- & Modo de 2 jugadores y rifle-taco de Kanjo (ahora juega con taco normal). \\
+  \bottomrule
+\end{xltabular}
+
+\end{document}

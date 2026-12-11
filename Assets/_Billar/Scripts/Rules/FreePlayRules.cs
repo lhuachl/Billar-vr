@@ -36,7 +36,7 @@ namespace Billar
             IsBreak = false;
             o.turnContinues = true;
             o.ballInHand = r.cueBallScratched;
-            if (onTable.Count == 0) o.message = "¡Mesa limpia! Pausa → Recolocar triángulo para seguir.";
+            if (onTable.Count == 0) o.message = "¡Mesa limpia! En la pausa puedes recolocar el triángulo para seguir.";
             else if (r.pocketed.Count > 0) o.message = r.pocketed.Count == 1 ? "¡Dentro!" : "¡Dentro " + r.pocketed.Count + "!";
             else if (r.cueBallScratched) o.message = "La blanca se fue: colócala donde quieras.";
             else o.message = "Quedan " + onTable.Count + " bolas.";

@@ -43,6 +43,8 @@ namespace Billar.EditorTools
         public static void BuildAll()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            // Los FBX que exporta Blender con el editor en segundo plano no se importan solos: refrescar primero.
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             EnsureLayer(BillarLayers.ObstacleName);
             PrepareAssets();
             BuildStarSprites();

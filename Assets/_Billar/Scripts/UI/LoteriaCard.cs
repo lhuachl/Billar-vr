@@ -12,6 +12,7 @@ namespace Billar
     public sealed class LoteriaCard : MonoBehaviour
     {
         public RectTransform flip;         // lo que gira (contiene el frente y el reverso)
+        public RectTransform shadow;       // sombra suave: sube con la carta y se estrecha al girar
         public GameObject front, back;
         public TMP_Text number, title, stars, backNumber;
         public float flipSeconds = 0.45f;
@@ -43,6 +44,7 @@ namespace Billar
                     back.SetActive(true);
                 }
                 flip.localRotation = Quaternion.Euler(0f, angle, 0f);
+                if (shadow != null) shadow.localScale = new Vector3(Mathf.Abs(Mathf.Cos(angle * Mathf.Deg2Rad)), 1f, 1f);
                 yield return null;
             }
             yield return new WaitForSecondsRealtime(0.25f);

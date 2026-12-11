@@ -46,10 +46,16 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 35f4f068f515a72429353967a8817ffd, type: 3}
   cascotes:
   - {fileID: 8300000, guid: 04b3fa38ebd6d304f93b4193b2df8a81, type: 3}
-  derrape: []
-  turbo: []
-  claxon: []
-  rc: {fileID: 0}
+  derrape:
+  - {fileID: 8300000, guid: 452d1e3d5739bdb4eaead26d4bf5b9ef, type: 3}
+  - {fileID: 8300000, guid: 156afc24a56ea9f4eab64e9d29507ed5, type: 3}
+  turbo:
+  - {fileID: 8300000, guid: a0817b76c37b47a4ab1b2f661cc3de36, type: 3}
+  - {fileID: 8300000, guid: 09f20b01f2112e843a7dc4e653b8094e, type: 3}
+  claxon:
+  - {fileID: 8300000, guid: de6d064c39f465e4582a653b767e0d4f, type: 3}
+  - {fileID: 8300000, guid: 1197c05b3d7d2594db4b57ace42d2b87, type: 3}
+  rc: {fileID: 8300000, guid: 6986842258566de4ba56cc856d470283, type: 3}
   falta:
   - {fileID: 8300000, guid: 3feb3ec01a9978648be38e5255d6be85, type: 3}
   aplausos:

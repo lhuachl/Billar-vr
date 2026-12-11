@@ -43,10 +43,6 @@ crashlytics-build.properties
 *.keystore
 *.jks
 
-# Blender y Python
-*.blend[0-9]
-__pycache__/
-*.pyc
 
 # Copia comprimida de Modelos3D/Mesas
 /Modelos3D/Mesas.zip

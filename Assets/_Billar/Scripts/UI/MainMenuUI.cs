@@ -13,7 +13,7 @@ namespace Billar
         public MenuNavigator mainPanel;      // 7 cartas · Partida rápida · Desafíos · Práctica · Opciones · Salir
         public LoteriaCard[] cards;          // las cartas de la campaña (elementos 0..6 de mainPanel)
         public MenuNavigator quickPanel;     // Escenario · Mesa · Rareza · Rival · Dificultad · ¡Jugar! · Volver
-        public MenuNavigator tablePanel;     // 4 mesas + Volver (práctica)
+        public MenuNavigator tablePanel;     // 5 mesas + Volver (práctica)
         public MenuNavigator challengesPanel;// desafíos + Volver
         public MenuNavigator optionsPanel;   // Dificultad · Línea guía · Viñeta · Volumen · Volver
         public TMPro.TMP_Text subtitle;
@@ -124,7 +124,7 @@ namespace Billar
         private void PlayLevel(int idx)
         {
             if (idx >= assets.campaign.Length) return;
-            mainPanel.Interactive = false;
+            mainPanel.Commit();
             cards[idx].FlipThen(() => MatchSetup.Play(assets.campaign[idx], GameMode.Campaign));
         }
 
@@ -134,7 +134,7 @@ namespace Billar
         {
             tableMode = mode;
             for (int i = 0; i < tablePanel.items.Count - 1; i++)
-                tablePanel.SetLabel(i, i < assets.tables.Length ? "Practicar: " + assets.tables[i].displayName : "—");
+                tablePanel.SetLabel(i, i < assets.tables.Length ? assets.tables[i].displayName : "");
             Open(tablePanel);
         }
 
@@ -210,6 +210,9 @@ namespace Billar
                 int idx = cPage * ChallengeRows + i;
                 bool has = idx < assets.challenges.Length;
                 challengesPanel.items[i].disabled = !has;
+                // En la última página sobran filas: se ocultan en vez de dejar una fila en blanco con la placa vacía.
+                var lift = challengesPanel.items[i].lift;
+                if (lift != null && lift.parent != null) lift.parent.gameObject.SetActive(has);
                 challengesPanel.SetNumber(i, has ? (idx + 1).ToString() : "");
                 if (!has) { challengesPanel.SetLabel(i, ""); continue; }
                 var c = assets.challenges[idx];
@@ -224,8 +227,8 @@ namespace Billar
         private void RefreshOptions()
         {
             optionsPanel.SetLabel(0, UiGlyphs.Choice("Dificultad (partida rápida):", GameSettings.DifficultyName(GameSettings.Difficulty)));
-            optionsPanel.SetLabel(1, "Línea guía:  " + (GameSettings.ShowGuide ? "Sí" : "No"));
-            optionsPanel.SetLabel(2, "Viñeta de confort:  " + (GameSettings.ComfortVignette ? "Sí" : "No"));
+            optionsPanel.SetLabel(1, UiGlyphs.Choice("Línea guía:", GameSettings.ShowGuide ? "Sí" : "No"));
+            optionsPanel.SetLabel(2, UiGlyphs.Choice("Viñeta de confort:", GameSettings.ComfortVignette ? "Sí" : "No"));
             optionsPanel.SetLabel(3, UiGlyphs.Choice("Volumen:", Mathf.RoundToInt(GameSettings.Volume * 100) + "%"));
         }
     }

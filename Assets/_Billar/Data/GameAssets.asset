@@ -25,6 +25,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0a462a1b7ef7f8e4783f884726e67154, type: 2}
   - {fileID: 11400000, guid: 2c285c71be083674a93cdcc079bad49b, type: 2}
   - {fileID: 11400000, guid: 926b86d192d907d418f272ce1bea3c07, type: 2}
+  - {fileID: 11400000, guid: 8142680953692e14a99bfb374d1221c5, type: 2}
   rivals:
   - {fileID: 11400000, guid: 08ea4ea307b01b04686108cd1c10ec81, type: 2}
   - {fileID: 11400000, guid: fc1bba667b4f1dc4cbc97b4fb360ca41, type: 2}
@@ -34,8 +35,8 @@ MonoBehaviour:
   armadilloBall: {fileID: 5305606295560913597, guid: 73165a75bc759e34385f07f333a9dd28, type: 3}
   iceBlock: {fileID: 624724148193784639, guid: 13b6e017067a42b429ed930dc9e72172, type: 3}
   portalEffect: {fileID: 0}
-  rcCar: {fileID: 0}
-  rcRemote: {fileID: 0}
+  rcCar: {fileID: 3232932051433655036, guid: 77cf74e467d821343a78e2780c362523, type: 3}
+  rcRemote: {fileID: 2013210782169627194, guid: 0593da65c9428a449833631ee9a944c1, type: 3}
   challenges:
   - {fileID: 11400000, guid: 2dfd7894846a3f94ca904c7253753145, type: 2}
   - {fileID: 11400000, guid: 2f2b2c18bedddd04cb80e83c23f57328, type: 2}
@@ -54,4 +55,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ba3aeb0b941626c4a8fdb77757dac294, type: 2}
   - {fileID: 11400000, guid: ec45629b0e777334eac027828c1af626, type: 2}
   - {fileID: 11400000, guid: d69c2ce1625115245b499f68f92ce9e8, type: 2}
+  - {fileID: 11400000, guid: 2cc82f94262144548b91b12136999fb4, type: 2}
+  - {fileID: 11400000, guid: 7eca1180e0a768e46b23ee39669744ce, type: 2}
   markerMaterial: {fileID: 2100000, guid: 4d99a6318585c854b91519f378932edf, type: 2}

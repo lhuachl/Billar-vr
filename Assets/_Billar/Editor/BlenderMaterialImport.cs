@@ -23,8 +23,12 @@ namespace Billar.EditorTools
             if (!assetPath.StartsWith("Assets/_Billar/Art/")) return;
             if (description.materialName.Contains("Neon") && material.HasProperty("_EmissionColor"))
             {
-                Color c = material.HasProperty("_BaseColor") ? material.GetColor("_BaseColor") : Color.white;
-                material.SetColor("_EmissionColor", c * NeonIntensity);
+                // Si el FBX ya trae emisión (los neones del bar), se respeta; si no, brilla con su color base.
+                if (material.GetColor("_EmissionColor").maxColorComponent <= 0.01f)
+                {
+                    Color c = material.HasProperty("_BaseColor") ? material.GetColor("_BaseColor") : Color.white;
+                    material.SetColor("_EmissionColor", c * NeonIntensity);
+                }
                 material.EnableKeyword("_EMISSION");
                 material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             }
@@ -36,6 +40,21 @@ namespace Billar.EditorTools
                 material.SetFloat("_Smoothness", Mathf.Max(material.GetFloat("_Smoothness"), 0.65f));
                 return;
             }
+        }
+
+        // La validación de URP que corre después de la descripción apaga «_EMISSION»: se vuelve a encender aquí,
+        // cuando los materiales del modelo ya están creados.
+        private void OnPostprocessModel(GameObject root)
+        {
+            if (!assetPath.StartsWith("Assets/_Billar/Art/")) return;
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+                foreach (var m in r.sharedMaterials)
+                {
+                    if (m == null || !m.name.Contains("Neon") || !m.HasProperty("_EmissionColor")) continue;
+                    if (m.GetColor("_EmissionColor").maxColorComponent <= 0f) continue;
+                    m.EnableKeyword("_EMISSION");
+                    m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                }
         }
     }
 }

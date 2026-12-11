@@ -50,7 +50,11 @@ namespace Billar
 
         public int Selected { get; private set; }
         /// <summary>Si es false, no responde al mando (p. ej. mientras una carta se da la vuelta).</summary>
-        public bool Interactive { get; set; } = true;
+        public bool Interactive { get => interactive; set { interactive = value; if (value) Committed = false; } }
+        private bool interactive = true;
+        /// <summary>Elemento aceptado: el panel deja de responder pero el enfocado sigue levantado (la carta se voltea en alto).</summary>
+        public bool Committed { get; private set; }
+        public void Commit() { interactive = false; Committed = true; }
 
         private float repeatAt, confirmBlockedUntil;
         private int lastDir, lastStrip = -1;
@@ -201,7 +205,7 @@ namespace Billar
             {
                 var it = items[i];
                 if (it.lift == null) continue;
-                bool sel = i == Selected && !it.disabled && Interactive;
+                bool sel = i == Selected && !it.disabled && (Interactive || Committed);
                 float h = sel ? (it.strip ? stripLiftHeight : liftHeight) : 0f;
                 float sc = sel ? (it.strip ? stripLiftScale : liftScale) : 1f;
                 var rot = Quaternion.Euler(sel && it.strip ? -stripTilt : 0f, 0f, 0f);

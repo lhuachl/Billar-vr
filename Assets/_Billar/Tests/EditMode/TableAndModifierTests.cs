@@ -5,10 +5,13 @@ using UnityEngine;
 
 namespace Billar.Tests
 {
-    /// <summary>Geometría de las 4 mesas, troneras lunares, práctica libre y guardado del progreso.</summary>
+    /// <summary>Geometría de las 5 mesas, troneras lunares, práctica libre y guardado del progreso.</summary>
     public class TableAndModifierTests
     {
-        private static readonly string[] Tables = { "MesaNormal", "MesaCircular", "MesaEstrella", "MesaMinigolf" };
+        private static readonly string[] Tables = { "MesaNormal", "MesaCircular", "MesaEstrella", "MesaMinigolf", "MesaCircuito" };
+
+        /// <summary>Distancia (en planta) de un punto a la isla central del circuito: estadio de semilargo 0.7 y radio 0.15.</summary>
+        private static float DistanceToIsland(Vector2 p) => TableGeometry.DistanceToSegment(p, new Vector2(-0.7f, 0), new Vector2(0.7f, 0)) - 0.15f;
 
         private static TableGeometry Load(string name, out GameObject go)
         {
@@ -75,6 +78,64 @@ namespace Billar.Tests
                     }
                 }
                 finally { Object.DestroyImmediate(go); }
+            }
+        }
+
+        [Test]
+        public void Circuit_RackSpotsAndRaceLine_StayOnTheTrack()
+        {
+            var geo = Load("MesaCircuito", out var go);
+            try
+            {
+                var def = geo.definition;
+                float r = TableGeometry.BallRadius;
+                Assert.Greater(DistanceToIsland(def.headSpot), r, "cabeza dentro de la isla");
+                foreach (var p in BallSet.RackLayout(def))
+                    Assert.Greater(DistanceToIsland(p), r, $"bola del triángulo sobre la isla en {p}");
+                Assert.GreaterOrEqual(def.raceLine.Length, 3, "sin línea de carrera");
+                foreach (var p in def.raceLine)
+                {
+                    Assert.IsTrue(geo.IsInsidePlayArea(p, 0.04f), $"línea de carrera fuera de la pista en {p}");
+                    Assert.Greater(DistanceToIsland(p), 0.08f, $"línea de carrera pegada a la isla en {p}");
+                }
+                Assert.IsTrue(def.bumpers, "las pilas de neumáticos cuentan como topes");
+                Assert.IsTrue(ModifierInfo.CompatibleWith(ModifierKind.RcCars, def));
+                var normal = AssetDatabase.LoadAssetAtPath<TableDefinition>("Assets/_Billar/Data/Mesas/MesaNormal.asset");
+                Assert.IsFalse(ModifierInfo.CompatibleWith(ModifierKind.RcCars, normal), "los coches necesitan una pista");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
+        public void InsideObstacle_DetectsObstacleColliders()
+        {
+            int layer = LayerMask.NameToLayer(BillarLayers.ObstacleName);
+            Assume.That(layer >= 0, "falta la capa de obstáculos");
+            var go = new GameObject("ObstaculoTest");
+            try
+            {
+                go.layer = layer;
+                go.transform.position = new Vector3(50f, 0f, 50f);
+                go.AddComponent<BoxCollider>().size = new Vector3(0.2f, 0.1f, 0.2f);
+                Physics.SyncTransforms();
+                Assert.IsTrue(BallSet.InsideObstacle(new Vector3(50f, 0.03f, 50f)), "dentro del obstáculo");
+                Assert.IsTrue(BallSet.InsideObstacle(new Vector3(50.12f, 0.03f, 50f)), "rozando el obstáculo");
+                Assert.IsFalse(BallSet.InsideObstacle(new Vector3(50.5f, 0.03f, 50f)), "lejos del obstáculo");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
+        public void EveryModifierKind_HasASpanishName_AndChaosPoolIsValid()
+        {
+            foreach (ModifierKind k in System.Enum.GetValues(typeof(ModifierKind)))
+                Assert.IsFalse(string.IsNullOrEmpty(ModifierInfo.Name(k)), k.ToString());
+            Assert.AreEqual("Derrape", ModifierInfo.Name(ModifierKind.Drift));
+            Assert.AreEqual("Coches teledirigidos", ModifierInfo.Name(ModifierKind.RcCars));
+            foreach (var k in ModifierFactory.ChaosPool)
+            {
+                Assert.AreNotEqual(ModifierKind.Chaos, k, "el caos no puede contenerse a sí mismo");
+                Assert.AreNotEqual(ModifierKind.RcCars, k, "los coches no son una rareza al azar");
             }
         }
 

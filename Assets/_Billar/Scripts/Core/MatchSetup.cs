@@ -35,7 +35,7 @@ namespace Billar
             lv.table = c.table;
             lv.modifiers = c.modifiers;
             lv.welcome = "<color=#FFD27A>" + c.title + "</color>\n" + c.description +
-                         "\n<size=80%>★★★ en " + (c.par == 1 ? "1 tiro" : c.par + " tiros") + " · máximo " + c.MaxShots + "</size>";
+                         "\n<size=80%>" + UiGlyphs.Stars(3) + " en " + (c.par == 1 ? "1 tiro" : c.par + " tiros") + " · máximo " + c.MaxShots + "</size>";
             Play(lv, GameMode.Challenge, index);
         }
 

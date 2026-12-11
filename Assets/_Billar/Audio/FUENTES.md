@@ -59,6 +59,13 @@ Se usó la previsualización MP3 de alta calidad de Freesound. CC0 no exige atri
 | SFX/Voz/voz_08.wav | Voz | [«Loud Gibberish»](https://freesound.org/s/692768/) | DryDirt | CC0 1.0 | recorte desde 6.62 s, 0.12 s, mono, normalizado a -1 dB, fundidos, WAV 16 bits |
 | SFX/Voz/voz_09.wav | Voz | [«Loud Gibberish»](https://freesound.org/s/692768/) | DryDirt | CC0 1.0 | recorte desde 14.02 s, 0.16 s, mono, normalizado a -1 dB, fundidos, WAV 16 bits |
 | SFX/Voz/voz_10.wav | Voz | [«Loud Gibberish»](https://freesound.org/s/692768/) | DryDirt | CC0 1.0 | recorte desde 13.42 s, 0.16 s, mono, normalizado a -1 dB, fundidos, WAV 16 bits |
+| SFX/Derrape/derrape_1.wav | Derrape | [«Tires Squeaking.aif»](https://freesound.org/s/104026/) | RutgerMuller | CC0 1.0 | recorte desde 0.00 s, 1.53 s, mono, normalizado a -1 dB, fundidos, WAV 16 bits |
+| SFX/Derrape/derrape_2.wav | Derrape | [«palenie_opon.wav»](https://freesound.org/s/628044/) | monosfera | CC0 1.0 | recorte desde 2.60 s, 1.80 s, mono, normalizado a -1 dB, fundidos, WAV 16 bits |
+| SFX/Turbo/turbo_1.wav | Turbo | [«Slips air release v1»](https://freesound.org/s/131934/) | mcpable | CC0 1.0 | recorte desde 0.20 s, 1.16 s, mono, normalizado a -1 dB, fundidos, WAV 16 bits |
+| SFX/Turbo/turbo_2.wav | Turbo | [«Air (or steam) pressure release»](https://freesound.org/s/457294/) | brunoboselli | CC0 1.0 | recorte desde 0.00 s, 1.26 s, mono, normalizado a -1 dB, fundidos, WAV 16 bits |
+| SFX/Claxon/claxon_1.wav | Claxon | [«Car Honking»](https://freesound.org/s/434878/) | MicktheMicGuy | CC0 1.0 | recorte desde 0.00 s, 0.53 s, mono, normalizado a -1 dB, fundidos, WAV 16 bits |
+| SFX/Claxon/claxon_2.wav | Claxon | [«Car horn beep beep two beeps honk honk»](https://freesound.org/s/423990/) | AmishRob | CC0 1.0 | recorte desde 0.00 s, 0.44 s, mono, normalizado a -1 dB, fundidos, WAV 16 bits |
+| SFX/RC/rc_bucle.wav | RC | [«Toy Drone Engine Different Speeds»](https://freesound.org/s/188243/) | qubodup | CC0 1.0 | recorte desde 9.00 s, 3.00 s, mono, normalizado a -1 dB, bucle con fundido cruzado de 0.25 s, WAV 16 bits |
 
 ## Cómo añadir o cambiar un sonido
 

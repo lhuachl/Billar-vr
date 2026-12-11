@@ -11,7 +11,7 @@ namespace Billar.EditorTools
 {
     /// <summary>
     /// Exporta la APK para Meta Quest 3 de forma repetible:
-    ///   Billar → Exportar APK (Quest)              : sube la versión y genera Builds/Billar_v1.0.N.apk
+    ///   Billar → Exportar APK (Quest)              : sube la versión y genera Builds/Billar_v1.1.N.apk
     ///   Billar → Exportar APK e instalar en Quest  : igual, y la instala por adb si hay un Quest conectado
     ///   Billar → Instalar última APK en Quest      : instala Builds/Billar_ultima.apk
     /// Cada exportación se apunta en Builds/historial.txt. Builds/estado.txt indica si hay una en curso.
@@ -19,7 +19,9 @@ namespace Billar.EditorTools
     /// </summary>
     public static class BillarApk
     {
-        public const string VersionPrefix = "1.0.";
+        public const string VersionPrefix = "1.1.";
+        /// <summary>Código de versión Android con el que empezó la serie 1.1 (v1.1.0); la 1.0 llegó hasta el 9.</summary>
+        public const int VersionBase = 10;
         public static string BuildsDir => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds"));
         public static string LatestApk => Path.Combine(BuildsDir, "Billar_ultima.apk");
         private static string StatusFile => Path.Combine(BuildsDir, "estado.txt");
@@ -67,10 +69,10 @@ namespace Billar.EditorTools
                 EditorUserBuildSettings.androidBuildSystem = AndroidBuildSystem.Gradle;
                 EditorUserBuildSettings.buildAppBundle = false;
 
-                // Versión: 1.0.<código>. El código sube en cada exportación (Android exige que crezca para actualizar).
+                // Versión: 1.1.<código − 10>. El código sube en cada exportación (Android exige que crezca para actualizar).
                 int code = PlayerSettings.Android.bundleVersionCode + 1;
                 PlayerSettings.Android.bundleVersionCode = code;
-                PlayerSettings.bundleVersion = VersionPrefix + code;
+                PlayerSettings.bundleVersion = VersionPrefix + Mathf.Max(0, code - VersionBase);
                 AssetDatabase.SaveAssets();
 
                 string version = PlayerSettings.bundleVersion;

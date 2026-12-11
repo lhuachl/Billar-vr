@@ -20,8 +20,10 @@ namespace Billar
         public GameObject[] carLights = new GameObject[0];
         [Tooltip("Humo de ruedas de cada coche")]
         public ParticleSystem[] tireSmoke = new ParticleSystem[0];
-        [Tooltip("Por dónde entran (fuera del boquete)")]
+        [Tooltip("Dirección de entrada: su +Z apunta hacia dentro del bar, cruzando el boquete")]
         public Transform entry;
+        [Tooltip("Punto justo dentro del boquete por el que pasa cada coche antes de ir a su sitio")]
+        public Transform[] via = new Transform[0];
         [Tooltip("Dónde se para el coche que embiste (morro contra la cabecera); su +Z apunta hacia la mesa")]
         public Transform ramStop;
         [Tooltip("Qué coche embiste")]
@@ -91,10 +93,22 @@ namespace Billar
             var car = cars[i];
             car.gameObject.SetActive(true);
             Vector3 fwd = parkRot[i] * Vector3.forward;
-            Vector3 from = entry != null ? entry.position : parkPos[i] - fwd * 5f;
-            // Entra recto por el boquete y llega a su sitio de morro.
             Vector3 entryDir = entry != null ? entry.forward : fwd;
-            yield return Curve(i, from, entryDir, parkPos[i], fwd, 2.4f, 0f, false);
+            entryDir.y = 0;
+            entryDir.Normalize();
+            var through = i < via.Length ? via[i] : null;
+            if (through != null)
+            {
+                // Recto por el boquete hasta el punto de paso y, desde ahí, derrapando hasta su sitio.
+                Vector3 inside = through.position;
+                yield return Curve(i, inside - entryDir * 5f, entryDir, inside, entryDir, 1.1f, 0f, false, ease: false);
+                yield return Curve(i, inside, entryDir, parkPos[i], fwd, 1.5f, 22f, true);
+            }
+            else
+            {
+                Vector3 from = entry != null ? entry.position : parkPos[i] - fwd * 5f;
+                yield return Curve(i, from, entryDir, parkPos[i], fwd, 2.4f, 0f, false);
+            }
             car.SetPositionAndRotation(parkPos[i], parkRot[i]);
             if (i < carLights.Length && carLights[i] != null) carLights[i].SetActive(true);
             BillarAudio.Instance?.PlayHorn(car.position, 0.9f + 0.15f * i);
@@ -138,11 +152,12 @@ namespace Billar
             audio?.PlayEngine(car.position);
             yield return new WaitForSeconds(1.2f);
 
-            // Derrape hasta la cabecera de la mesa.
+            // Quemado de rueda en el sitio (humo y motor) y acelerón contra la cabecera de la mesa.
             Vector3 stop = ramStop.position;
             Vector3 parkFwd = parkRot[i] * Vector3.forward;
+            yield return Burnout(i, 1.3f);
             audio?.PlayDrift(car.position);
-            yield return Curve(i, parkPos[i], parkFwd, stop, ramStop.forward, 1.5f, 28f, true);
+            yield return Curve(i, parkPos[i], parkFwd, stop, ramStop.forward, 0.55f, 10f, true);
 
             // ¡Golpe! Sacudida de las bolas hacia donde apunta el coche.
             audio?.PlayCrash(stop + ramStop.forward * 0.5f);
@@ -184,7 +199,7 @@ namespace Billar
         /// <paramref name="aDir"/> y llega en <paramref name="cDir"/> (dirección de la marcha), con un giro extra de
         /// derrape a mitad de camino. <paramref name="reverse"/>: va marcha atrás (el morro mira al revés).
         /// </summary>
-        private IEnumerator Curve(int i, Vector3 a, Vector3 aDir, Vector3 c, Vector3 cDir, float seconds, float driftDeg, bool smoke, bool reverse = false)
+        private IEnumerator Curve(int i, Vector3 a, Vector3 aDir, Vector3 c, Vector3 cDir, float seconds, float driftDeg, bool smoke, bool reverse = false, bool ease = true)
         {
             aDir.y = 0; cDir.y = 0;
             float len = Vector3.Distance(a, c) * 0.4f;
@@ -197,7 +212,7 @@ namespace Billar
             for (float t = 0; t < seconds; t += Time.deltaTime)
             {
                 float k = t / seconds;
-                float e = reverse ? k * k * (3f - 2f * k) : 1f - (1f - k) * (1f - k) * (1f - k);   // frenada brusca al llegar
+                float e = !ease ? k : reverse ? k * k * (3f - 2f * k) : 1f - (1f - k) * (1f - k) * (1f - k);   // frenada brusca al llegar
                 Vector3 p = Bezier(a, p1, p2, c, e);
                 Vector3 dir = Bezier(a, p1, p2, c, Mathf.Min(1f, e + 0.02f)) - Bezier(a, p1, p2, c, Mathf.Max(0f, e - 0.02f));
                 dir.y = 0;
@@ -213,6 +228,26 @@ namespace Billar
             }
             car.position = c;
             if (smoke && ps != null) ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
+
+        /// <summary>Ruedas girando en el sitio con humo y el coche vibrando: aviso de que va a salir.</summary>
+        private IEnumerator Burnout(int i, float seconds)
+        {
+            var car = cars[i];
+            var ps = i < tireSmoke.Length ? tireSmoke[i] : null;
+            if (ps != null) ps.Play();
+            BillarAudio.Instance?.PlayDrift(car.position);
+            var wheels = car.GetComponentsInChildren<Transform>(true);
+            Vector3 basePos = parkPos[i];
+            for (float t = 0; t < seconds; t += Time.deltaTime)
+            {
+                foreach (var w in wheels)
+                    if (w.name.StartsWith("Rueda_Trasera")) w.Rotate(Vector3.right, 1800f * Time.deltaTime, Space.Self);
+                car.position = basePos + car.right * (Mathf.Sin(t * 47f) * 0.012f);
+                yield return null;
+            }
+            car.position = basePos;
+            if (ps != null) ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
 
         private static Vector3 Bezier(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float t)

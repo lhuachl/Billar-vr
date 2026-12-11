@@ -1,0 +1,1050 @@
+% =====================================================================
+%  Billar (VR · Meta Quest 3) - Documentación técnica
+%  Cómo está hecho el proyecto: producción de contenido y ejecución.
+%  Versión del documento 1.0 · corresponde a la compilación v1.1.0
+%
+%  Compilar con pdfLaTeX (dos pasadas, para el índice) o subir la
+%  carpeta Tecnica a Overleaf. No necesita imágenes externas.
+% =====================================================================
+\documentclass[11pt,letterpaper]{article}
+
+% ---------- Idioma y tipografía ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{pifont}
+
+% ---------- Página ----------
+\usepackage[margin=2.3cm,headheight=14pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{parskip}
+
+% ---------- Tablas, cajas, código, diagramas ----------
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{array}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[table]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage{hyperref}
+
+% ---------- Paleta (la misma del juego, DESIGN.md) ----------
+\definecolor{rojo}{HTML}{D23B2E}
+\definecolor{azul}{HTML}{2F5DA8}
+\definecolor{oro}{HTML}{E8B92F}
+\definecolor{cartulina}{HTML}{F3EBD8}
+\definecolor{tinta}{HTML}{1C1A17}
+\definecolor{tintaapagada}{HTML}{7A7264}
+
+\hypersetup{colorlinks=true,linkcolor=azul,urlcolor=azul,citecolor=azul,
+  pdftitle={Billar - Documentación técnica},
+  pdfauthor={Jose Abdiel Perez Cosio; Alex Joshua Villegas Ibañez}}
+
+% ---------- Encabezados ----------
+\titleformat{\section}
+  {\Large\bfseries\color{tinta}}
+  {\colorbox{rojo}{\makebox[1.4em]{\textcolor{cartulina}{\thesection}}}}
+  {0.6em}{}[{\color{tinta}\titlerule[1.2pt]}]
+\titleformat{\subsection}
+  {\large\bfseries\color{azul}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{tinta}}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{18pt}{10pt}
+\setcounter{tocdepth}{2}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{tintaapagada}Billar --- Documentación técnica}
+\fancyhead[R]{\small\color{tintaapagada}Compilación v1.1.0}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- Utilidades ----------
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\menu}[1]{\textsf{\textbf{#1}}}
+\setlist{itemsep=2pt,topsep=4pt}
+
+% Caja de nota
+\newtcolorbox{nota}[1][Nota]{enhanced,breakable,colback=cartulina,colframe=tinta,
+  boxrule=0.8pt,arc=1.5mm,fonttitle=\bfseries\small,coltitle=cartulina,colbacktitle=azul,
+  title={#1},before skip=8pt,after skip=10pt}
+% Caja de aviso
+\newtcolorbox{aviso}[1][Atención]{enhanced,breakable,colback=white,colframe=rojo,
+  boxrule=1pt,arc=1.5mm,fonttitle=\bfseries\small,coltitle=white,colbacktitle=rojo,
+  title={#1},before skip=8pt,after skip=10pt}
+
+% Código
+\lstdefinestyle{codigo}{
+  basicstyle=\ttfamily\footnotesize,
+  frame=single, rulecolor=\color{tintaapagada},
+  backgroundcolor=\color{cartulina!45},
+  breaklines=true, columns=fullflexible, keepspaces=true,
+  showstringspaces=false, tabsize=4,
+  keywordstyle=\color{azul}\bfseries,
+  commentstyle=\color{tintaapagada}\itshape,
+  stringstyle=\color{rojo},
+  extendedchars=true,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+           {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+           {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1
+           {¿}{{\textquestiondown}}1 {¡}{{\textexclamdown}}1
+}
+\lstset{style=codigo}
+
+% Estilo de los diagramas
+\tikzset{
+  caja/.style={draw=tinta, line width=0.8pt, fill=cartulina, rounded corners=2pt,
+               align=center, font=\small, text width=3.7cm, inner sep=5pt, minimum height=1.1cm},
+  cajaazul/.style={caja, fill=azul!12},
+  cajaroja/.style={caja, fill=rojo!12},
+  flecha/.style={-{Stealth[length=2.5mm]}, line width=0.9pt, draw=tinta},
+  etiqueta/.style={font=\scriptsize, fill=white, inner sep=1.5pt}
+}
+
+% =====================================================================
+\begin{document}
+
+% ---------------------------- Portada --------------------------------
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  {\fontsize{56}{56}\selectfont\bfseries\textcolor{rojo}{BILLAR}\par}
+  \vspace{0.4cm}
+  {\Large\bfseries\textcolor{tinta}{Documentación técnica}\par}
+  \vspace{0.3cm}
+  {\large\textcolor{tintaapagada}{Cómo está hecho el proyecto: del script de Blender\\
+  a la última línea que se ejecuta en el visor}\par}
+  \vspace{2cm}
+
+  \begin{tcolorbox}[enhanced,width=0.78\textwidth,colback=cartulina,colframe=tinta,boxrule=1.4pt,arc=2mm]
+  \small
+  Este documento acompaña al \emph{Documento de Diseño de Juego} (GDD). El GDD explica \textbf{qué} es el juego; este explica \textbf{cómo} está construido: cómo se genera cada modelo, mesa, menú, sonido y escena, y qué ocurre en el código desde que se abre la aplicación hasta que termina una partida.
+  \end{tcolorbox}
+  \vfill
+
+  {\large\bfseries Equipo de desarrollo\par}
+  \vspace{0.3cm}
+  {\large Jose Abdiel Perez Cosio\par}
+  {\large Alex Joshua Villegas Ibañez\par}
+  \vspace{1.2cm}
+  \begin{tabular}{rl}
+    \textbf{Versión del documento:} & 1.0 \\
+    \textbf{Compilación descrita:}  & v1.1.0 \\
+    \textbf{Motor:}                 & Unity 6000.6.5f1 · URP · OpenXR + Meta XR SDK \\
+    \textbf{Fecha:}                 & Diciembre de 2026 \\
+  \end{tabular}
+  \vspace*{0.8cm}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Introducción}
+% =====================================================================
+
+\subsection{Cómo leer este documento}
+El proyecto tiene dos flujos que conviene distinguir desde el principio:
+\begin{enumerate}
+  \item \textbf{Flujo de producción} (Secciones~\ref{sec:blender} a~\ref{sec:apk}): cómo se \emph{fabrica} el juego. Los modelos se generan con scripts de Python en Blender, se importan en Unity, un generador (\menu{Billar $\to$ Construir escenas}) crea a partir de ellos los datos, los prefabs y las escenas, y otro comando exporta la APK para el Meta Quest~3.
+  \item \textbf{Flujo de ejecución} (Sección~\ref{sec:ejecucion}): qué hace el código \emph{mientras se juega}, desde la primera escena hasta el final de la partida y el guardado del progreso.
+\end{enumerate}
+Las Secciones~\ref{sec:pruebas} a~\ref{sec:trampas} cubren las pruebas automatizadas, cómo ampliar el juego y los problemas conocidos.
+
+\subsection{Tecnologías}
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}P{4.2cm}L@{}}
+  \toprule
+  \textbf{Pieza} & \textbf{Versión y uso} \\
+  \midrule
+  Motor & Unity 6000.6.5f1 con Universal Render Pipeline (URP). \\
+  Realidad virtual & OpenXR (\code{com.unity.xr.openxr} 1.19) y Meta XR SDK \emph{All-in-One} (\code{com.meta.xr.sdk.all} 209): \code{OVRCameraRig}, \code{OVRInput}, \code{OVRScreenFade}. \\
+  Entrada de respaldo & Input System de Unity (teclado en el editor). \\
+  Texto & TextMesh Pro con fuentes SDF (Alfa Slab One y Archivo). \\
+  Modelado & Blender 5.2, controlado por scripts de Python (\code{bpy}, \code{bmesh}). \\
+  Plataforma & Android (Horizon OS): ARM64, API mínima 32, API objetivo 34, espacio de color lineal, renderizado estéreo \emph{Single Pass Instanced}. \\
+  Lenguajes & C\# (juego y herramientas del editor) y Python (modelos). \\
+  Pruebas & Unity Test Framework, pruebas EditMode. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{El principio del proyecto: todo se reconstruye desde sus fuentes}
+Casi nada del juego se edita a mano dentro de Unity. Las escenas, los prefabs de mesas y rivales, los datos de niveles y desafíos, los materiales físicos e incluso parte de las texturas se \emph{generan} por código a partir de sus fuentes:
+\begin{itemize}
+  \item cada modelo 3D tiene un script de Python que lo construye en Blender, o un \code{.blend} de origen que el script adapta;
+  \item cada mesa alternativa exporta, además del modelo, un JSON con su geometría para la física;
+  \item el generador \code{BillarBuilder} (Editor) lee todo eso y escribe las escenas y los recursos.
+\end{itemize}
+Las excepciones son los recursos de arte que se hacen a mano: los prefabs de la interfaz, los sprites, las fuentes, las ilustraciones de las cartas, los sonidos y la música.
+
+\begin{aviso}
+Volver a ejecutar \menu{Billar $\to$ Construir escenas} \textbf{sobrescribe} las escenas \code{MainMenu}, \code{Escenario\_Bar} y \code{Escenario\_Artico}. Un cambio hecho a mano en una escena se pierde: los cambios se hacen en el generador (\code{Assets/\_Billar/Editor/BillarBuilder*.cs}) o en las fuentes.
+\end{aviso}
+
+\subsection{Estructura de carpetas}
+\begin{lstlisting}
+billar/
+|-- Assets/
+|   |-- _Billar/
+|   |   |-- Art/          FBX exportados desde Blender, texturas, arte de la UI
+|   |   |-- Audio/        musica, ambiente, SFX/<Evento>/*.wav y FUENTES.md
+|   |   |-- Data/         ScriptableObjects generados: Niveles, Mesas, Rivales,
+|   |   |                 Desafios, GameAssets.asset, SoundBank.asset
+|   |   |-- Editor/       generador (BillarBuilder*), importadores, exportador de APK
+|   |   |-- Materials/    materiales creados por el generador
+|   |   |-- Physics/      materiales fisicos (Ball, Felt, Rail)
+|   |   |-- Prefabs/      Mesas, Rivales, Rarezas (generados) y UI (hechos a mano)
+|   |   |-- Scenes/       MainMenu, Escenario_Bar, Escenario_Artico (generadas)
+|   |   |-- Scripts/      codigo del juego: AI, Core, Cue, Levels, Player, Rules, Table, UI
+|   |   `-- Tests/        pruebas EditMode
+|   |-- Scenes/SampleScene.unity   plantilla con el OVRCameraRig
+|   `-- TextMesh Pro/              recursos de TMP (incluye el sprite asset Estrellas)
+|-- Modelos3D/
+|   |-- _scripts/         scripts de Python que generan cada modelo
+|   |-- Mesas/<Mesa>/     .blend, .fbx, vista previa y <Mesa>_geometria.json
+|   |-- Personajes/, Props/, Escenarios/, UI/, Bar/, Bola/, Taco/ ...
+|   `-- LEEME.md
+|-- Audio_origen/freesound/   descargas originales sin tocar + indice.tsv
+|-- Builds/                   APK exportadas, historial.txt, estado.txt
+|-- Documentacion/            GDD y este documento
+`-- LEEME.md, DESIGN.md, PRODUCT.md
+\end{lstlisting}
+\code{Modelos3D/} y \code{Audio\_origen/} están fuera de \code{Assets/} a propósito: Unity no las importa y no hace falta Blender para abrir el proyecto.
+
+% =====================================================================
+\section{Vista general del flujo de producción}
+\label{sec:vista}
+% =====================================================================
+La Figura~\ref{fig:pipeline} resume cómo una idea llega al visor. Las tres columnas superiores producen recursos por separado; el generador los junta.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  % Columna de modelos
+  \node[caja] (py) {\textbf{Scripts de Python}\\\code{Modelos3D/\_scripts}};
+  \node[caja, below=of py] (bl) {\textbf{Blender}\\\code{.blend} · \code{.fbx}\\vista previa · JSON de mesa};
+  \node[caja, below=of bl] (art) {\textbf{Copia a Unity}\\\code{Assets/\_Billar/Art}};
+  \node[caja, below=of art] (imp) {\textbf{Importación}\\\code{BlenderMaterialImport}};
+  % Columna de audio
+  \node[caja, right=of py] (fs) {\textbf{Freesound}\\(CC0 / CC-BY) y música propia};
+  \node[caja, below=of fs] (ao) {\textbf{Originales}\\\code{Audio\_origen/} + índice};
+  \node[caja, below=of ao] (sfx) {\textbf{Clips recortados}\\\code{Audio/SFX/<Evento>}\\+ \code{FUENTES.md}};
+  % Columna de interfaz
+  \node[caja, right=of fs] (ui) {\textbf{Interfaz hecha a mano}\\prefabs \code{UI\_*}, sprites, fuentes, cartas};
+  % Generador
+  \node[cajaazul, text width=5.6cm, anchor=north] (build) at ($(sfx.south |- imp.south)+(0,-0.9)$)
+       {\textbf{Billar $\to$ Construir escenas}\\\code{BillarBuilder} · \code{TableImporter}};
+  \node[caja, text width=5.6cm, below=of build] (out) {\textbf{Recursos generados}\\\code{Data/*.asset} · prefabs · 3 escenas};
+  \node[cajaazul, text width=5.6cm, below=of out] (apk) {\textbf{Billar $\to$ Exportar APK}\\\code{BillarApk}};
+  \node[cajaroja, text width=5.6cm, below=of apk] (quest) {\textbf{Meta Quest 3}\\\code{Builds/Billar\_v1.1.N.apk} $\to$ adb};
+  % Flechas
+  \draw[flecha] (py) -- (bl);
+  \draw[flecha] (bl) -- (art);
+  \draw[flecha] (art) -- (imp);
+  \draw[flecha] (fs) -- (ao);
+  \draw[flecha] (ao) -- (sfx);
+  \draw[flecha] (imp.south) |- (build.west);
+  \draw[flecha] (sfx.south) -- (sfx.south |- build.north);
+  \draw[flecha] (ui.south) |- (build.east);
+  \draw[flecha] (build) -- (out);
+  \draw[flecha] (out) -- (apk);
+  \draw[flecha] (apk) -- (quest);
+\end{tikzpicture}
+\caption{Flujo de producción: de las fuentes al visor.}
+\label{fig:pipeline}
+\end{figure}
+
+% =====================================================================
+\section{Modelos 3D: generación en Blender}
+\label{sec:blender}
+% =====================================================================
+
+\subsection{Convenciones}
+Todas comprobadas con exportaciones de prueba a Unity:
+\begin{itemize}
+  \item \textbf{Ejes:} Blender $+Z$ = Unity $+Y$ (arriba); Blender $-Y$ = Unity $+Z$ (frente); Blender $+X$ = Unity $-X$. Por eso los modelos «miran» hacia $-Y$ en Blender. En las mesas, un punto de Unity $(x, z)$ corresponde al punto de Blender $(-x, -y)$.
+  \item \textbf{Unidades:} metros, escala 1. El FBX llega a Unity sin rotación ni escala en la raíz.
+  \item \textbf{Color:} los scripts escriben los colores en sRGB, como en un selector de color, y \code{srgb\_to\_linear} los pasa a lineal, que es como Blender guarda el color base.
+  \item \textbf{Metal:} el exportador FBX no transmite el valor \emph{Metallic}. Un material es metálico en Unity si su nombre contiene \code{Laton}, \code{Metal}, \code{Cadena}, \code{Clavo} o \code{Hebilla} (Sección~\ref{sec:importacion}).
+  \item \textbf{Luz propia:} los materiales cuyo nombre contiene \code{Neon} brillan en Unity con su color.
+  \item \textbf{Nombres con significado:} el generador de Unity reconoce piezas por su nombre: \code{Obstaculo\_*} (obstáculo con colisión), \code{Obstaculo\_Tope\_*} (tope de pinball), \code{Molino\_Aspas}, \code{Rueda\_*}, \code{Cascote\_*}, \code{Hueco\_N}, \code{Trofeo\_*}, \code{OsoComentarista\_Mandibula}\ldots
+\end{itemize}
+
+\subsection{La biblioteca común: \code{billar\_blender.py}}
+Todos los scripts importan esta biblioteca, que reúne las operaciones repetidas:
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}P{4.4cm}L@{}}
+  \toprule
+  \textbf{Función} & \textbf{Qué hace} \\
+  \midrule
+  \code{clear\_scene()} & Vacía la escena (objetos y datos sin usuarios) y fija metros como unidad. \\
+  \code{srgb\_to\_linear(c)} & Convierte un color sRGB a lineal. \\
+  \code{material(...)} & Crea un material \emph{Principled BSDF} con color, metalicidad, rugosidad, emisión y transparencia. \\
+  \code{new\_object(name, bm, ...)} & Convierte un \code{bmesh} en un objeto de malla con sus materiales. \\
+  \code{lathe(profile, ...)} & Sólido de revolución a partir de un perfil (patas torneadas, topes, taco, trofeos). \\
+  \code{box(size, center, bevel)} & Caja con biselado opcional. \\
+  \code{loft\_rings(...)}, \code{fan\_cap(...)} & Superficie entre anillos de vértices (carrocerías) y tapas en abanico. \\
+  \code{cylinder(...)}, \code{boolean\_cut(...)} & Cilindros y cortes booleanos (troneras, boquetes). \\
+  \code{smooth\_by\_angle(ob, deg)} & Sombreado suave con aristas vivas por encima de un ángulo (el FBX lo respeta). \\
+  \code{planar\_uv(...)}, \code{save\_png(...)}, \code{textured\_material(...)} & Proyección UV desde arriba y texturas generadas desde un array (paños estampados). \\
+  \code{text\_object(body, size)} & Texto convertido en malla (rótulos). \\
+  \code{join\_into(name, objs)}, \code{apply\_all\_transforms(ob)} & Unir piezas y aplicar transformaciones. \\
+  \code{save\_and\_export(name, subdir, ...)} & Guarda el \code{.blend}, exporta el FBX, lo copia a Unity y genera la vista previa. \\
+  \code{render\_preview(path)} & Render rápido con Eevee desde una vista de 3/4, a 640 px. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{\code{save\_and\_export}: del modelo al proyecto de Unity}
+Cada script termina llamando a \code{save\_and\_export}, que hace cuatro cosas:
+\begin{enumerate}
+  \item Guarda una \textbf{copia} del archivo en \code{Modelos3D/[<grupo>/]<Nombre>/<Nombre>.blend} (comprimida y sin cambiar el archivo abierto). Es el respaldo editable.
+  \item Exporta el FBX en la misma carpeta, siempre con los mismos ajustes:
+\begin{lstlisting}[language=Python]
+bpy.ops.export_scene.fbx(
+    filepath=fbx, use_selection=False, object_types={'MESH', 'EMPTY'},
+    apply_unit_scale=True, apply_scale_options='FBX_SCALE_ALL',
+    axis_forward='-Z', axis_up='Y', bake_space_transform=True,
+    mesh_smooth_type='FACE', use_mesh_modifiers=True, add_leaf_bones=False,
+    path_mode='COPY', embed_textures=False)
+\end{lstlisting}
+  \item Copia el FBX a \code{Assets/\_Billar/Art/<subcarpeta>/}. Si la variable de entorno \code{BILLAR\_NO\_UNITY=1} está activa (por ejemplo, mientras Unity compila una APK), no toca Unity y apunta el FBX pendiente en \code{Modelos3D/\_pendientes\_unity.txt}; \code{copiar\_a\_unity()} lo copia después.
+  \item Renderiza \code{<Nombre>\_preview.png}.
+\end{enumerate}
+
+\subsection{Personajes y animaciones}
+Los personajes usan un \textbf{rig rígido por piezas} (\code{rig\_util.py}): cada pieza del modelo low-poly se asigna entera a un hueso (peso 1), y todo se une en \emph{una sola malla con skinning}. Es estable y barato en el Quest. Las animaciones se escriben como claves de rotación y posición por hueso, y cada acción se exporta como un clip.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}P{3.0cm}P{3.0cm}L@{}}
+  \toprule
+  \textbf{Personaje} & \textbf{Script} & \textbf{Construcción} \\
+  \midrule
+  Tex, Tex Golfista & \code{rival.py} & Vaquero estilizado ($\approx$1,9~m con sombrero). La variable global \code{VARIANTE} elige la versión: \code{"Tex"} o \code{"TexGolfista"} (gorra plana, chaleco de rombos). Clips Idle, Walk, Aim, Celebrate y Angry a 30~fps. \\
+  Don Pingüino & \code{pinguino.py} & El pingüino decorativo del bar ártico escalado a $\approx$1,30~m, con rig por piezas, anadeo y aletas. \\
+  Kanjo & \code{kanjo.py} & Parte de un modelo externo (\code{Street\_Racer\_Character.blend}: malla con skinning, rig humanoide de 22 huesos). Se escala a 1,82~m y se añaden los clips Walk, Aim, Celebrate y Angry al Idle original. \\
+  Armadillo & \code{armadillo.py} & A partir del modelo original (77/87 piezas con skinning propio) genera dos modelos: \code{ArmadilloAndando} (una malla, 19 huesos, clips RollOut, Walk\_Loop y RollIntoBall, $\approx$15~cm) y \code{ArmadilloBola} (forma enrollada horneada en una malla estática de 5,715~cm, el tamaño de una bola). \\
+  Oso comentarista & \code{oso\_comentarista.py} & Cabeza de trofeo con la mandíbula como objeto aparte (\code{OsoComentarista\_Mandibula}), con el pivote en la bisagra. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Mesas y su archivo de geometría}
+Las mesas alternativas (\code{mesa\_circular.py}, \code{mesa\_estrella.py}, \code{mesa\_minigolf.py}, \code{mesa\_circuito.py}) construyen el modelo con una mesa de billar tradicional (baranda, bandas, troneras, faldón y patas) y, además, escriben \code{<Mesa>\_geometria.json}. Ese JSON es la \textbf{única fuente} de la geometría que usa la física en Unity, de modo que el modelo y la física nunca se desalinean.
+
+\begin{lstlisting}
+{
+  "descripcion": "... Unity (x,z) = (-x_blender, -y_blender).",
+  "alturaPano": 0.785,
+  "radioBola": 0.028575,
+  "zonaJuego": {
+    "forma": "poligono",              // o "circulo" (radio) o "rectangulo" (semiLargo, semiAncho)
+    "contorno_unity": [[-0.7, 0.75], [-0.784, 0.7453], ...]
+  },
+  "troneras": [ { "unity": [x, z], "radio": 0.065 }, ... ],
+  "zonasEstampadas": {                // solo minigolf
+    "agua":  [ { "centro_unity": [x, z], "semiejes": [a, b] } ],
+    "arena": [ [ {...}, {...} ] ]     // los bunkeres son uniones de elipses
+  },
+  "lineaCarrera_unity": [[x, z], ...] // solo el circuito: recorrido de los coches RC
+}
+\end{lstlisting}
+
+Los obstáculos que deben tener colisión se nombran \code{Obstaculo\_*} (los topes, \code{Obstaculo\_Tope\_*}) y las aspas del molino, \code{Molino\_Aspas}, como objeto aparte para poder hacerlas girar.
+
+La \textbf{mesa clásica} es distinta: viene del FBX del proyecto anterior (\code{mesa\_billar\_fixed.fbx}, sin \code{.blend}). \code{mesa\_billar.py} la importa, le enlaza las texturas y la guarda como respaldo. Sus medidas (paño a 0,785~m, zona de juego de 2,235~$\times$~1,1176~m y centros de las troneras) se midieron con rayos sobre el modelo y están escritas en \code{TableImporter.BuildNormal()}.
+
+\subsection{Catálogo de modelos}
+\small
+\begin{xltabular}{\textwidth}{@{}P{3.0cm}P{3.3cm}L@{}}
+  \toprule
+  \textbf{Modelo} & \textbf{Script / origen} & \textbf{Notas} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Modelo} & \textbf{Script / origen} & \textbf{Notas} \\
+  \midrule
+  \endhead
+  Bar & \code{bar.blend} propio del equipo (copiado con sus texturas) & Sala completa del menú y de los niveles del bar. \\
+  Bar ártico & \code{bar\_artico.blend} propio del equipo & Carámbanos, aurora, pingüinos y cabeza de oso (niveles 4 y 5). \\
+  Bola & \code{bola.py} & Esfera UV de radio 0,028575~m. Las 16 bolas y las bolas fantasma usan esta malla con distinto material. \\
+  Taco & \code{taco.py} & 1,47~m, con el pivote en la punta. \\
+  Lámpara de la mesa & \code{lampara\_mesa.py} & Origen en el difusor; las cadenas llegan al techo (3,25~m). \\
+  Pizarra & \code{pizarra.py} & Marcador; origen en el plano de la pared. \\
+  Marco del menú & \code{marco\_menu.py} & A partir del \code{.blend} del proyecto anterior. \\
+  Tablero de lotería & \code{tablero\_loteria.py} & Tabla de 1,34~$\times$~1,06~m con tachuelas de latón y una repisa donde se apoyan las cartas. \\
+  Plano de confort & \code{plano\_overlay.py} & Plano de 1~$\times$~1 para el parpadeo y la viñeta. \\
+  Mesas & \code{mesa\_*.py} & Ver la sección anterior; agrupadas en \code{Modelos3D/Mesas/}. \\
+  Bloque de hielo & \code{bloque\_hielo.py} & Cubo de 7,4~cm que envuelve una bola congelada. \\
+  Trofeos y vitrina & \code{trofeos.py} & 8 trofeos \code{Trofeo\_<id>} y una vitrina de nogal de 1,7~$\times$~2,0~m con huecos \code{Hueco\_1..8}. \\
+  Deportivo de Kanjo & \code{deportivo\_kanjo.py} sobre un modelo externo de coche & Usa solo las mallas LOD0. El script \textbf{borra el emblema} del morro y \textbf{descarta todos los rótulos} de marca, y al final comprueba que no queda geometría en esas zonas. Carrocería y 4 ruedas (\code{Rueda\_*}) con el origen en su eje. \\
+  Coches de la banda & \code{coches\_banda.py} & Diseños originales: «Hatch» (compacto) y «Ancho» (cupé ensanchado). Carrocería por secciones (\emph{loft}), faros y pilotos \code{Neon\_*}, ruedas aparte. \\
+  Coche y mando RC & \code{coche\_rc.py} & El cupé «Ancho» en miniatura ($\approx$14~cm); la pintura \code{RC\_Pintura} se tiñe en Unity. Mando de $\approx$8~cm. \\
+  Pared rota & \code{pared\_rota.py} & Pared del bar de 8,6~$\times$~3,18~m con el boquete, 14 \code{Cascote\_XX} sueltos y la calle detrás. \\
+  Decorado \emph{Tokyo night} & \code{tokyo\_noche.py} & Un solo FBX con piezas sueltas que Unity coloca por nombre: \code{Rotulo\_*}, \code{Farolillo}, \code{Charco\_1..3}, \code{CalleTokyo}. \\
+  Rifle-taco & \code{rifle\_taco.py} & Modelado pero \textbf{retirado} del juego (Kanjo juega con taco normal). \\
+  \bottomrule
+\end{xltabular}
+\normalsize
+
+\subsection{Regenerar los modelos}
+Desde la pestaña \emph{Scripting} de Blender:
+\begin{lstlisting}[language=Python]
+exec(open(r"C:\...\billar\Modelos3D\_scripts\generar_todo.py", encoding="utf-8").read())
+\end{lstlisting}
+\code{generar\_todo.py} ejecuta en orden los scripts de su lista \code{MODELOS}, captura los errores de cada uno y al final imprime un resumen. Los scripts añadidos en la última fase (\code{mesa\_circuito.py}, \code{coches\_banda.py}, \code{coche\_rc.py}, \code{tokyo\_noche.py} y \code{tablero\_loteria.py}) no están en esa lista y se ejecutan uno a uno de la misma forma. Después, en Unity, \menu{Billar $\to$ Construir escenas}.
+
+% =====================================================================
+\section{Importación en Unity}
+\label{sec:importacion}
+% =====================================================================
+
+\subsection{\code{BlenderMaterialImport}: lo que el FBX no transmite}
+Es un \code{AssetPostprocessor} que solo actúa sobre \code{Assets/\_Billar/Art/} y corre después del preprocesador de URP (orden 100):
+\begin{itemize}
+  \item \code{OnPreprocessMaterialDescription}: si el nombre del material contiene uno de los términos de metal, pone \emph{Metallic}~=~0,9 y \emph{Smoothness}~$\ge$~0,65. Si contiene \code{Neon}, activa la emisión: respeta la del FBX o, si no trae, usa el color base $\times$~2,4.
+  \item \code{OnPostprocessModel}: la validación de URP apaga la palabra clave \code{\_EMISSION} después del paso anterior, así que aquí se vuelve a encender en los materiales \code{Neon\_*} ya creados.
+\end{itemize}
+
+\subsection{Personajes}
+\code{BillarBuilder.ConfigureCharacterImport} configura cada FBX de personaje: rig \emph{Generic} sin avatar, conversión de ejes horneada y clips renombrados (\code{Tex\_Rig|Idle} $\to$ \code{Idle}), en bucle salvo \emph{Aim}. Después \code{CharacterController(...)} crea un \code{AnimatorController} con un estado por clip y \emph{Idle} por defecto. Los personajes de Blender miran a $-Z$ en Unity, así que el prefab tiene una raíz que mira a $+Z$ y, dentro, el objeto \code{Modelo} girado 180\textdegree.
+
+\subsection{Materiales y texturas creados por código}
+\code{PrepareAssets()} crea o actualiza:
+\begin{itemize}
+  \item los materiales de la mesa clásica (paño, roble plateado, azul, goma, marcadores, troneras), que se \emph{remapean} sobre el FBX porque este no trae las texturas enlazadas;
+  \item los materiales del marco del menú (nogal y latón);
+  \item \code{Ball\_00}\ldots\code{Ball\_15}, cada uno con su textura \code{Art/Balls/Ball\_NN.png} (la blanca, solo color);
+  \item la emisión controlada del difusor de la lámpara;
+  \item materiales de sprite: fundido negro, bola fantasma, línea guía y línea del objetivo;
+  \item la textura de la viñeta de confort, \textbf{generada}: 128~$\times$~128 píxeles con alfa radial (\code{SmoothStep} entre 0,45 y 0,95 del radio);
+  \item los tres materiales físicos:
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+  \toprule
+  \textbf{Material} & \textbf{Rebote} & \textbf{Fricción} & \textbf{Combinar rebote} & \textbf{Combinar fricción} \\
+  \midrule
+  \code{Ball} & 0,93 & 0,05 & Media & Media \\
+  \code{Felt} (paño) & 0 & 0,20 & Mínimo & Máximo \\
+  \code{Rail} (bandas y obstáculos) & 0,80 & 0,15 & Producto & Media \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+% =====================================================================
+\section{\texorpdfstring{El generador: \menu{Billar $\to$ Construir escenas}}{El generador: Billar > Construir escenas}}
+\label{sec:generador}
+% =====================================================================
+\code{BillarBuilder} es una clase \code{partial} repartida en varios archivos por tema (\code{.Data}, \code{.Tables}, \code{.Venues}, \code{.Menu}, \code{.UI}, \code{.Extras}, \code{.Stars}, \code{.Challenges}). Su punto de entrada es \code{BuildAll()}, enlazado al menú del editor:
+
+\begin{lstlisting}[language={[Sharp]C}]
+[MenuItem("Billar/Construir escenas")]
+public static void BuildAll()
+{
+    if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+    AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+    EnsureLayer(BillarLayers.ObstacleName);
+    PrepareAssets();
+    BuildStarSprites();
+    var tables = TableImporter.ImportAll();
+    foreach (var def in tables.Values) BuildTablePrefab(def);
+    var assets = BuildData(tables);
+    BuildVenue(SceneNames.VenueBar, false, assets);
+    BuildVenue(SceneNames.VenueArctic, true, assets);
+    BuildMainMenu(assets);
+    DeleteOldScenes();
+    SetBuildScenes();
+    AssetDatabase.SaveAssets();
+    EditorSceneManager.OpenScene(".../MainMenu.unity");
+}
+\end{lstlisting}
+
+\subsection{Paso a paso}
+\begin{enumerate}
+  \item \textbf{Guardar y refrescar.} Pregunta si hay escenas sin guardar y fuerza la importación de los FBX nuevos: los que exporta Blender con el editor en segundo plano no se reimportan solos.
+  \item \textbf{Capa de obstáculos.} \code{EnsureLayer("Obstaculos")} la crea en el primer hueco libre a partir de la capa 8 si no existe.
+  \item \textbf{Materiales} (\code{PrepareAssets}, Sección~\ref{sec:importacion}).
+  \item \textbf{Iconos de texto} (\code{BuildStarSprites}, Sección~\ref{sec:iconos}).
+  \item \textbf{Definiciones de mesa} (\code{TableImporter.ImportAll}, Sección~\ref{sec:gen-mesas}).
+  \item \textbf{Prefabs de mesa} con sus colisiones (\code{BuildTablePrefab}).
+  \item \textbf{Datos}: rivales, rarezas, niveles, desafíos y catálogo (\code{BuildData}, Sección~\ref{sec:gen-datos}).
+  \item \textbf{Escena del bar} y \textbf{escena del bar ártico} (\code{BuildVenue}, Sección~\ref{sec:gen-venue}).
+  \item \textbf{Escena del menú} (\code{BuildMainMenu}, Sección~\ref{sec:gen-menu}).
+  \item \textbf{Limpieza y Build Settings:} borra escenas antiguas (\code{Level01\_Bar}, \code{Level02\_Armadillo}) y deja en Build Settings, en este orden, \code{MainMenu}, \code{Escenario\_Bar} y \code{Escenario\_Artico}. La primera es la que abre la APK.
+\end{enumerate}
+
+\subsection{Mesas: de JSON a prefab con colisiones}
+\label{sec:gen-mesas}
+\subsubsection*{\code{TableImporter.ImportAll}}
+Crea o actualiza un \code{TableDefinition} (ScriptableObject en \code{Data/Mesas/}) por mesa. La clásica se escribe con sus medidas; las demás se leen del JSON (con \code{MiniJson}, un lector JSON mínimo). A cada mesa se le añaden a mano el punto de cabecera (saque), el punto de pie (triángulo) y la dirección del triángulo, elegidos para que el saque no choque con obstáculos (en la circular, en diagonal por el tope central; en el circuito, por la recta del lado del jugador).
+
+Después, \code{ComputePocketDirections} calcula para cada tronera:
+\begin{itemize}
+  \item su \textbf{dirección hacia fuera}: la media de las normales de los lados del contorno más cercanos;
+  \item su \textbf{ángulo de entrada aceptable}, que usa la IA:
+  \[
+    \theta_{\text{entrada}} = \min\left(\frac{\theta_{\text{interior}}}{2} + 7^\circ,\ 58^\circ\right),
+  \]
+  donde $\theta_{\text{interior}}$ es 180\textdegree{} menos el ángulo entre las normales extremas de los lados cercanos.
+\end{itemize}
+
+\subsubsection*{\code{BuildTablePrefab}}
+Construye el prefab \code{Prefabs/Mesas/<Mesa>.prefab}:
+\begin{enumerate}
+  \item Raíz con \code{TableGeometry} y el modelo de Blender como hijo \code{Modelo} (estático).
+  \item \code{Colisiones/Pano}: una caja de 10~cm bajo el paño, 60~cm más ancha que el contorno, con el material \code{Felt}.
+  \item \textbf{Bandas}: el contorno (como polígono antihorario; un círculo se aproxima con 96 lados) se recorre en tramos de unos 6~cm. Cada tramo es una caja de 8~cm de grosor y 5~cm de alto, desplazada hacia fuera, con material \code{Rail} y el componente \code{Cushion}. Los tramos que pasan por la boca de una tronera se omiten: así quedan los huecos.
+  \item Cuatro \textbf{paredes invisibles} a 25~cm del contorno para que ninguna bola salga volando de la mesa.
+  \item \textbf{Obstáculos}: cada malla \code{Obstaculo\_*} recibe un \code{MeshCollider} en la capa \emph{Obstaculos}, con \code{Rail} y \code{Cushion}. PhysX solo admite colisiones convexas de hasta 255 triángulos, así que los topes y las piezas más detalladas usan un \textbf{prisma convexo de 24 lados} con su misma planta y altura (guardado en \code{Data/Mesas/Colisiones/}). El molino, que tiene un túnel, usa su malla real como colisión cóncava estática.
+  \item \textbf{Aspas del molino}: cuerpo cinemático con \code{WindmillSpinner} y una caja por aspa (4 aspas de 21~cm) que empujan a las bolas.
+  \item Marca \code{bumpers = true} en la circular y el circuito (las mesas compatibles con la rareza Pinball).
+\end{enumerate}
+
+\subsection{Datos: rivales, niveles, desafíos y catálogo}
+\label{sec:gen-datos}
+\begin{itemize}
+  \item \textbf{Rivales} (\code{BuildRival}): por cada personaje se crea un \code{RivalProfile} (\code{Data/Rivales/}) con su nombre, lema, tono y velocidad de voz, y listas de frases para cada situación (presentación, buen tiro, fallo, falta propia, falta del jugador, buen tiro del jugador, victoria, derrota y comentarios sobre las rarezas). También su prefab \code{Rival\_<Nombre>} (\code{RivalController}, Animator y bocadillo \code{UI\_Bocadillo} a la altura de la cabeza).
+  \item \textbf{Rarezas con recursos propios}: armadillo andando (con su controlador RollOut / Walk\_Loop / RollIntoBall), armadillo en bola, bloque de hielo (materiales transparentes \code{Hielo} y \code{HieloGrieta}, sin sombra), coche RC (caja de colisión ajustada a la carrocería y \code{Rigidbody} cinemático) y mando RC.
+  \item \textbf{Niveles} (\code{Level(...)}): los 7 \code{LevelDefinition} de la campaña, en \code{Data/Niveles/}, con número, título, título de la pizarra, escenario, mesa, rarezas, rival, dificultad, descripción, mensaje de bienvenida y nombre del trofeo. Cada nivel apunta al siguiente (\code{next}).
+  \item \textbf{Desafíos} (\code{BuildChallenges}): 19 \code{ChallengeDefinition} en \code{Data/Desafios/}. Cada uno fija el escenario, la mesa, las rarezas, la posición de la blanca y de cada bola (en coordenadas locales de la mesa), las bolas objetivo y las condiciones: tronera obligatoria, bandas mínimas, primer contacto, orden, topes, portales, zona que cruzar (el túnel del molino) y el \emph{par} de tiros.
+  \item \textbf{Catálogo} \code{GameAssets.asset}: lista de niveles, mesas, rivales y desafíos, y referencias a los prefabs de las rarezas. Es lo único que necesitan el menú y el montaje de la partida.
+\end{itemize}
+\code{SaveAsset} conserva el GUID de los recursos que ya existen (copia el contenido sobre el existente), de modo que las referencias de otros recursos no se rompen al regenerar.
+
+\subsection{Escenas de partida: \code{Escenario\_Bar} y \code{Escenario\_Artico}}
+\label{sec:gen-venue}
+Las dos se construyen con \code{BuildVenue}. En ninguna hay mesa ni rival: los pone \code{MatchBootstrap} al jugar, según el nivel.
+\begin{enumerate}
+  \item \textbf{Plantilla}: se copia \code{Assets/Scenes/SampleScene.unity} (que trae el \code{OVRCameraRig}) y se borran la cámara suelta, el sol y el volumen de postproceso, caro en el Quest. Luz ambiental \emph{trilight} cálida, sin cielo ni niebla.
+  \item \textbf{Modelo del bar} (estático), apartando dos mesitas (con su lámpara y su alfombra) para dejar sitio a la mesa de billar, más un suelo con colisión.
+  \item \textbf{Luces} (\code{BuildVenueLights}): una luz de foco sobre la mesa, común y la única con sombras, y un grupo de luces puntuales por ajuste de escenario (\code{VenueLighting.Preset}). El bar tiene tres ajustes (\emph{Bar}, \emph{BarNoche}, \emph{BarFinal}) y el ártico dos (\emph{BarArtico}, \emph{BarAurora}); cada uno guarda sus colores de ambiente y la intensidad de la luz de la mesa.
+  \item \textbf{Extras del escenario}: en el ártico, el oso comentarista colocado sobre la placa del modelo; en el bar, todo el decorado de la Gran Final, oculto (Sección~\ref{sec:gen-final}).
+  \item \code{AnclaMesa} en $(1{,}2;\ 0;\ 0)$, con la lámpara encima.
+  \item \textbf{Las 16 bolas}: malla \code{Bola.fbx}, material \code{Ball\_NN}, \code{SphereCollider} de radio 28,575~mm con el material \code{Ball}, \code{Rigidbody} de 0,17~kg y componente \code{Ball}.
+  \item El \textbf{taco} (\code{CueVisual}) y el \textbf{confort} (parpadeo y viñeta pegados a la cámara).
+  \item El objeto \code{[Juego]} con toda la lógica, conectada por referencias:
+\end{enumerate}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}P{4.4cm}L@{}}
+  \toprule
+  \textbf{Componente de \code{[Juego]}} & \textbf{Referencias que recibe} \\
+  \midrule
+  \code{ShotTracker} & --- (lo usan las bolas a través de \code{ShotTracker.Instance}) \\
+  \code{CueStrike} & --- \\
+  \code{BillarAudio} & música, ambiente y \code{SoundBank} \\
+  \code{TableViewRig} & raíz del rig, ojo central, confort \\
+  \code{GuideLine} (hijo) & tres \code{LineRenderer} y la bola fantasma \\
+  \code{SeatedCueController} & bolas, golpe, taco, guía, vista, HUD (\code{UI\_HudApuntado}) \\
+  \code{CueBallPlacer} & bolas, vista, blanca fantasma \\
+  \code{AIOpponent} & bolas, golpe, taco \\
+  \code{TurnManager} & bolas, \emph{tracker}, golpe, jugador, colocador, IA, vista, pizarra, mensaje (\code{UI\_Mensaje}), pausa (\code{UI\_Pausa}) \\
+  \code{ScoreboardMirror} & pizarra norte $\to$ copia en la pizarra sur \\
+  \code{MatchBootstrap} & catálogo, nivel por defecto, anclas de mesa y rival, raíz de rarezas, bolas, vista, IA, turnos, pizarras, pausa, luces \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+Por último coloca el rig a un lado de la mesa, crea \code{AnclaRival}, instancia una mesa de muestra solo para \textbf{hornear la sonda de reflejos} (sin ella las bolas brillantes reflejarían negro), la borra y guarda la escena.
+
+\subsection{La Gran Final dentro de la escena del bar}
+\label{sec:gen-final}
+\code{BuildGranFinal} cuelga todo de un objeto \code{[GranFinal]} desactivado, que solo enciende el ajuste de luces \emph{BarFinal}:
+\begin{itemize}
+  \item la pared rota (con sus cascotes) en la pared oeste, el deportivo con faros, luces de bajos e intermitentes (\code{HazardLights}), la luz de la calle y una nube de polvo (partículas de ráfaga);
+  \item \code{KanjoEntrance} con referencias al coche, las ruedas, la pared, los cascotes, los faros, el polvo y el recorrido a pie de Kanjo (dos marcadores);
+  \item la banda (\code{BuildCrew}): coche «Hatch» y coche «Ancho» con luces de bajos y humo de ruedas, el punto de entrada, los puntos de paso y el punto de la embestida contra la cabecera de la mesa (\code{KanjoCrew}, coche embestidor = 1);
+  \item el decorado \emph{Tokyo night} (\code{BuildTokyoNight}): desempaqueta el kit y reparte por nombre la calle, tres rótulos, tres charcos y ocho farolillos colgados del techo, más una neblina de suelo junto al boquete;
+  \item la lista de piezas del bar que el ajuste \emph{BarFinal} oculta: la pared original, la diana, los reservados y la mesita B.
+\end{itemize}
+
+\subsection{Escena del menú}
+\label{sec:gen-menu}
+\code{BuildMainMenu} reutiliza las mismas piezas: el bar con el ajuste de luces de noche, la lámpara, la mesa clásica con las bolas en triángulo (\emph{sin} física), Tex mirando la mesa, el confort, el rig a un lado de la mesa y el prefab \code{UI\_MenuPrincipal} a 1,3~m delante del jugador. Añade la vitrina de trofeos (\code{BuildTrophyCase}: coloca cada \code{Trofeo\_*} en su \code{Hueco\_N}, cristal transparente, luz interior, rótulo y el componente \code{TrophyCase}), el audio y la sonda de reflejos.
+
+\subsection{Qué se genera y dónde}
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}P{5.6cm}L@{}}
+  \toprule
+  \textbf{Ruta} & \textbf{Contenido} \\
+  \midrule
+  \code{Scenes/*.unity} y \code{*\_Reflejos.exr} & Las 3 escenas y sus sondas de reflejos. \\
+  \code{Data/Mesas/*.asset} & 5 \code{TableDefinition}; \code{Colisiones/} con los prismas de los topes. \\
+  \code{Data/Niveles/}, \code{Data/Rivales/}, \code{Data/Desafios/} & 7 niveles, 4 rivales, 19 desafíos. \\
+  \code{Data/GameAssets.asset}, \code{Data/SoundBank.asset} & Catálogo del juego y banco de sonidos. \\
+  \code{Prefabs/Mesas}, \code{Prefabs/Rivales}, \code{Prefabs/Rarezas} & Prefabs y controladores de animación. \\
+  \code{Materials/}, \code{Physics/} & Materiales visuales (incluida la viñeta) y físicos. \\
+  \code{TextMesh Pro/Resources/Sprite Assets/Estrellas.asset} & Iconos dentro del texto. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\section{La interfaz}
+\label{sec:interfaz}
+% =====================================================================
+
+\subsection{Qué se hace a mano y qué hace el código}
+La interfaz \textbf{no se genera por código}. Los menús son prefabs de UGUI (Canvas en espacio de mundo, 1~px = 1~mm) hechos como recursos, con el lenguaje visual «tirada de lotería» descrito en \code{DESIGN.md}. El generador solo los instancia y los coloca; los scripts de UI solo rellenan textos y conectan acciones.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}P{3.6cm}L@{}}
+  \toprule
+  \textbf{Recurso} & \textbf{Contenido} \\
+  \midrule
+  \code{Art/UI/Sprites/} & Sprites 9-slice con el marco de tinta horneado (\code{marco}, \code{marco\_fino}, \code{marco\_grueso}), \code{sombra}, \code{pico} del bocadillo, \code{circulo}, \code{linea}, \code{liso} e \code{iconos.png} (estrellas y flechas). \\
+  \code{Art/UI/Fuentes/} & Alfa Slab One y Archivo como fuentes SDF de TextMesh Pro, más el material de titular con sombra roja. \\
+  \code{Art/UI/Cartas/} & Las 7 ilustraciones de las cartas (\code{carta\_N\_<nivel>.png}): renders de los personajes, preparados en \code{Modelos3D/UI/CartasLoteria/CartasLoteria.blend}. \\
+  \code{Art/UI/*.fbx} & Tablero de lotería y marco de nogal del menú (Blender). \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Prefabs de interfaz}
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}P{3.8cm}P{3.6cm}L@{}}
+  \toprule
+  \textbf{Prefab} & \textbf{Script principal} & \textbf{Dónde y cómo se coloca} \\
+  \midrule
+  \code{UI\_MenuPrincipal} & \code{MainMenuUI}, \code{MenuNavigator}, \code{LoteriaCard}, \code{FaceHeadOnStart} & Escena del menú; al arrancar se recoloca a 1,4~m delante de la cabeza, a la altura de los ojos. \\
+  \code{UI\_Carta}, \code{UI\_Fila} & --- & Piezas reutilizadas: la carta dentro del menú principal y la fila con placa roja en el menú principal y en la pausa. \\
+  \code{UI\_Marcador} & \code{Scoreboard} & Sobre cada pizarra, girado 180\textdegree{} y a 2,2~cm de la superficie. \\
+  \code{UI\_Mensaje} & \code{Toast} & Flota a 1,1~m delante del jugador y sigue su mirada. \\
+  \code{UI\_HudApuntado} & \code{AimHud} & Junto a la blanca, orientado al jugador. \\
+  \code{UI\_Pausa} & \code{PauseMenu}, \code{CreditsRoll} & A 0,62~m del jugador al abrirse. \\
+  \code{UI\_Bocadillo} & \code{SpeechBubble} & Sobre la cabeza de cada rival y del oso. \\
+  \code{UI\_RotuloVitrina} & --- & Rótulo encima de la vitrina de trofeos. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+El generador los instancia con \code{UiPrefab<T>(nombre)}, que carga \code{Prefabs/UI/<nombre>.prefab}, lo instancia enlazado al prefab y devuelve el componente \code{T}. Si falta el prefab o el componente, la construcción se detiene con un error claro.
+
+\subsection{Navegación: \code{MenuNavigator}}
+Cada panel de menú es un \code{MenuNavigator} con una lista de \code{Item} (fondo, texto, número de placa, parte que se eleva, si pertenece a la franja horizontal de cartas y si está deshabilitado). Funciona sin rayos de selección y con cualquier mando o teclado:
+\begin{itemize}
+  \item joystick derecho (o izquierdo si el derecho está quieto): arriba y abajo eligen; izquierda y derecha cambian un valor (\code{onAdjust}) o recorren la franja de cartas;
+  \item gatillo, A o Enter confirman (\code{onConfirm}); con repetición automática al mantener el joystick;
+  \item el elemento enfocado se pinta de oro y se eleva (las cartas suben 40~mm, crecen un 12\,\% y se inclinan 8\textdegree); el panel entra con un fundido y un pequeño desplazamiento;
+  \item \code{Commit()} congela el panel con la carta elegida en alto mientras se voltea;
+  \item todo usa tiempo sin escalar, para funcionar también con el juego en pausa.
+\end{itemize}
+\code{MainMenuUI.Start} conecta las acciones de los cinco paneles: principal, partida rápida, mesas (práctica), desafíos (5 por página) y opciones.
+
+\subsection{Iconos dentro del texto}
+\label{sec:iconos}
+La fuente no tiene \ding{72}, \ding{73} ni flechas. \code{BuildStarSprites} crea el \code{TMP\_SpriteAsset} \code{Estrellas} a partir de \code{iconos.png} (cuatro celdas cuadradas), asigna a las estrellas sus códigos Unicode (U+2605 y U+2606) y a las flechas dos códigos de uso privado (U+E000 y U+E001), y lo deja como sprite asset por defecto de TextMesh Pro. \code{UiGlyphs} escribe esos iconos con etiquetas \code{<sprite name=...>}: nunca se usan caracteres Unicode sueltos como icono.
+
+% =====================================================================
+\section{El audio}
+\label{sec:audio}
+% =====================================================================
+
+\subsection{De Freesound al juego}
+\begin{enumerate}
+  \item Se buscan sonidos en Freesound con el filtro de licencia CC0 (el ambiente de bar es CC-BY~4.0), comprobando la licencia en la página de cada sonido.
+  \item La descarga original se guarda sin tocar en \code{Audio\_origen/freesound/<id>\_<evento>.mp3} y se apunta en \code{indice.tsv} (id, evento, autor, título, licencia y URL).
+  \item Se recorta el fragmento útil, se pasa a mono, se normaliza a $-1$~dB, se le añaden fundidos y se guarda como WAV de 16 bits en \code{Assets/\_Billar/Audio/SFX/<Evento>/}.
+  \item Se añade su fila a \code{Audio/FUENTES.md} (archivo, evento, origen, autor, licencia y cambios) y el autor a los créditos.
+\end{enumerate}
+La música de fondo (\code{MusicaFondo\_ElProblema.mp3}) la aporta el equipo, y el ambiente (\code{AmbienteBarBillar.wav}) es un recorte en bucle de una grabación CC-BY~4.0.
+
+\subsection{\code{SoundBank} y ajustes de importación}
+\code{BuildSoundBank} rellena \code{Data/SoundBank.asset} con un campo por evento (bolas, banda, tronera, taco, rodar, tope, hielo, portal, motor, choque, cascotes, derrape, turbo, claxon, RC, falta, aplausos, «oooh», victoria, derrota, mover y aceptar en la UI y voz). Cada evento es la lista de archivos de su carpeta, ordenada por nombre. Al leerlos fija sus ajustes de importación:
+\begin{itemize}
+  \item efectos cortos: Vorbis comprimido en memoria, calidad 0,6, forzado a mono;
+  \item bucles (rodar): \emph{streaming};
+  \item música y ambiente: Vorbis en \emph{streaming} con carga en segundo plano (poca memoria en el Quest).
+\end{itemize}
+
+\subsection{Reproducción}
+\code{BillarAudio} (uno por escena) crea un grupo de 12 fuentes 3D reutilizables (atenuación logarítmica entre 0,6 y 12~m), una fuente 2D para la interfaz y otra para el bucle de rodar, cuyo volumen sigue la suma de las velocidades de las bolas en la mesa. Cada método \code{Play...} elige una variación al azar y ajusta volumen y tono (por ejemplo, el choque entre bolas según la velocidad relativa). Si a un evento le falta sonido, se queda en silencio y avisa en la consola (una sola vez).
+
+\code{JukeboxMusic} reproduce la canción en bucle y guarda en una variable estática por dónde iba, de modo que al cambiar de escena continúa en el mismo punto. Al terminar una partida baja la música y suena el jingle de victoria o derrota.
+
+% =====================================================================
+\section{Ejecución: de la primera línea a la última}
+\label{sec:ejecucion}
+% =====================================================================
+
+\subsection{Arranque}
+La APK abre la primera escena de Build Settings, \code{MainMenu}. Al cargarse:
+\begin{itemize}
+  \item \code{BillarAudio.Awake} crea sus fuentes de sonido, arranca el ambiente y el bucle de rodar, y añade \code{JukeboxMusic}, que entra con un fundido.
+  \item \code{FaceHeadOnStart} espera 0,4~s (a que el seguimiento del visor esté listo) y coloca el menú a 1,4~m delante de la cabeza, a la altura de los ojos. Si la cabeza queda demasiado baja (sin seguimiento), sube el rig a altura de sentado. El clic del joystick izquierdo lo vuelve a centrar.
+  \item \code{MainMenuUI.Start} conecta todas las acciones, lee el progreso (\code{SaveSystem.Data}) para pintar las estrellas de cada carta y el subtítulo, y abre el panel principal.
+  \item \code{TrophyCase} enseña los trofeos ganados y deja los demás como siluetas oscuras.
+\end{itemize}
+
+\subsection{Del menú a la partida}
+Todas las opciones del menú acaban en \code{MatchSetup}, una clase estática que guarda la partida elegida porque sobrevive al cambio de escena:
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}P{3.2cm}L@{}}
+  \toprule
+  \textbf{Opción} & \textbf{Qué ejecuta} \\
+  \midrule
+  Carta de nivel & \code{mainPanel.Commit()} $\to$ \code{LoteriaCard.FlipThen} (0,45~s, cambia de cara a 90\textdegree) $\to$ \code{MatchSetup.Play(nivel, Campaign)}. \\
+  Partida rápida & Crea al vuelo un \code{LevelDefinition} con el escenario, la mesa, la rareza, el rival y la dificultad elegidos. Al cambiar de mesa se saltan las rarezas incompatibles (\code{ModifierInfo.CompatibleWith}). \\
+  Desafíos & \code{MatchSetup.PlayChallenge(lista, i)}: crea un nivel con la mesa, el escenario y las rarezas del desafío, y un texto de bienvenida con el objetivo y el par. \\
+  Práctica libre & Panel de mesas $\to$ nivel de práctica en el bar con la mesa elegida. \\
+  Opciones & Cambia \code{GameSettings} (dificultad, línea guía, viñeta, volumen), que se guarda en \code{PlayerPrefs}. \\
+  Salir & \code{SceneLoader.Quit()}. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\code{MatchSetup.Play} llama a \code{SceneLoader.Load(LevelDefinition.SceneFor(venue))}: los escenarios ártico y aurora cargan \code{Escenario\_Artico}; el resto, \code{Escenario\_Bar}. \code{SceneLoader} es un objeto persistente (\code{DontDestroyOnLoad}) que ignora cargas repetidas, devuelve la escala de tiempo a 1, funde a negro con \code{OVRScreenFade} y carga la escena de forma asíncrona.
+
+\subsection{Montaje de la partida: \code{MatchBootstrap}}
+\code{MatchBootstrap.Awake} se ejecuta antes que cualquier otro script de la escena (\code{[DefaultExecutionOrder(-200)]}):
+\begin{enumerate}
+  \item Toma el nivel y el modo de \code{MatchSetup}. Si la escena se abrió directamente en el editor, usa el nivel por defecto de la escena (nivel 1 en el bar, nivel 4 en el ártico).
+  \item \textbf{Mesa}: instancia el prefab de la mesa en \code{AnclaMesa} y se la pasa a las bolas y a la cámara.
+  \item \textbf{Rival} (salvo en práctica y desafíos): instancia su prefab en \code{AnclaRival}, configura su \code{RivalController} y prepara la IA con la dificultad del nivel (o la de las opciones en la partida rápida).
+  \item \textbf{Rarezas}: crea un objeto \code{Rareza\_<tipo>} por cada rareza del nivel, con el armadillo instalado aparte (\code{ArmadilloCueBall.Install}) y las demás con \code{ModifierFactory}. En la Gran Final añade al principio de la lista la entrada de Kanjo y su banda, que ya estaban en la escena.
+  \item Pasa al \code{TurnManager} las rarezas, el modo, el nivel, el desafío y el mensaje de bienvenida. Si el desafío tiene tronera obligatoria, crea el haz de luz dorado (\code{PocketMarker}).
+  \item \textbf{Escenario y textos}: aplica el ajuste de luces del escenario (\code{VenueLighting.Apply}, que primero restaura los demás) y escribe el título y el pie de las pizarras.
+\end{enumerate}
+
+\subsection{El ciclo de turno: \code{TurnManager}}
+\code{TurnManager.Start} elige las reglas según el modo (\code{EightBallRules} en campaña y partida rápida, \code{ChallengeRules} en desafíos y \code{FreePlayRules} en práctica), coloca las bolas (triángulo o posiciones del desafío), conecta el inicio del tiro con el \emph{tracker} y arranca la introducción: llama a \code{OnMatchStart} de cada rareza, muestra la bienvenida y espera entre 1 y 2,5~s. A partir de ahí la partida es el ciclo de la Figura~\ref{fig:turno}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=4.5mm]
+  \node[caja, text width=7.2cm] (begin) {\textbf{BeginTurn}: ¿partida terminada? Si no, turno del jugador actual};
+  \node[caja, text width=7.2cm, below=of begin] (before) {\code{BeforeTurn} de cada rareza (corrutinas; pueden durar, como la entrada de Kanjo) y evento \code{TurnStarted}};
+  \node[caja, text width=7.2cm, below=of before] (mano) {¿Bola en mano? Jugador: \code{CueBallPlacer} $\to$ apuntar. IA: \code{PlaceCueBall}};
+  \node[cajaazul, text width=7.2cm, below=of mano] (tiro) {\textbf{Tiro}: \code{SeatedCueController} (jugador) o \code{AIOpponent} (IA) $\to$ \code{CueStrike}};
+  \node[caja, text width=7.2cm, below=of tiro] (mov) {\textbf{BallsMoving}: espera 0,3~s y hasta que todo esté quieto 0,45~s (máximo 30~s)};
+  \node[caja, text width=7.2cm, below=of mov] (eval) {\code{tracker.EndShot()} $\to$ \code{Rules.Evaluate(record)} $\to$ recolocar bolas, faltas, pizarra, mensaje, sonidos y evento \code{ShotResolved}};
+  \node[caja, text width=7.2cm, below=of eval] (fin) {¿Fin de la partida?};
+  \node[cajaroja, text width=3.6cm, right=9mm of fin] (finish) {\code{MatchEnded}, jingle, confeti y \code{FinishMatch}};
+  \node[caja, text width=7.2cm, below=of fin] (after) {Bola en mano si hubo falta · espera 1~s · \code{AfterShot} de cada rareza};
+  \draw[flecha] (begin) -- (before);
+  \draw[flecha] (before) -- (mano);
+  \draw[flecha] (mano) -- (tiro);
+  \draw[flecha] (tiro) -- (mov);
+  \draw[flecha] (mov) -- (eval);
+  \draw[flecha] (eval) -- (fin);
+  \draw[flecha] (fin) -- node[etiqueta, above] {sí} (finish);
+  \draw[flecha] (fin) -- node[etiqueta, right] {no} (after);
+  \draw[flecha] (after.west) -- ++(-0.6,0) |- (begin.west);
+\end{tikzpicture}
+\caption{Ciclo de turno del \code{TurnManager}.}
+\label{fig:turno}
+\end{figure}
+
+Los estados son \code{Starting}, \code{PlayerAiming}, \code{PlacingCueBall}, \code{AITurn}, \code{BallsMoving} y \code{GameOver}. Mientras juega la IA o ruedan las bolas, el jugador puede pulsar A para pasar a la vista libre y rodear la mesa. Los eventos \code{TurnStarted}, \code{ShotResolved} y \code{MatchEnded} permiten a otros reaccionar sin acoplarse al \code{TurnManager}: el rival (animaciones y frases), el oso comentarista y algunas rarezas.
+
+\subsection{El tiro del jugador}
+\subsubsection*{Entrada: \code{BillarInput}}
+Una sola clase estática lee, una vez por fotograma, los mandos Touch con \code{OVRInput} y, encima, el teclado con el Input System (flechas = joystick derecho, WASD = izquierdo, Espacio = gatillo, Shift = grip, Tab = A, B = B, Esc = Menú, C = clic del joystick izquierdo). El gatillo analógico tiene \textbf{histéresis}: cuenta como pulsado por encima de 0,6 y como suelto por debajo de 0,35, para que no rebote. También ofrece la vibración del mando (\code{Haptic}).
+
+\subsubsection*{Apuntado y carga: \code{SeatedCueController}}
+\begin{itemize}
+  \item \code{BeginAiming(yaw)} coloca la cámara detrás de la blanca y muestra el taco. La dirección inicial (\code{TurnManager.InitialYaw}) apunta al punto de pie en el saque y, después, a la bola propia más cercana.
+  \item El joystick derecho gira el apuntado con \textbf{respuesta cúbica} ($\Delta\psi = x^3 \cdot v \cdot \Delta t$, con $v = 50$\textdegree/s, o 7\textdegree/s con el grip), y la cámara orbita alrededor de la blanca.
+  \item El joystick izquierdo acumula el efecto hasta 0,85; el clic del joystick lo pone a cero.
+  \item Una pulsación \emph{nueva} del gatillo empieza la carga: $\text{potencia} = \operatorname{pingpong}(t / 1{,}2~\text{s})$. Al soltarlo, si la potencia supera 0,03, se dispara. B cancela la carga y, si el turno empezó con bola en mano, vuelve a colocar la blanca.
+  \item En pausa la carga se cancela, para que al volver no salga un tiro que nadie ha soltado a propósito.
+\end{itemize}
+
+\subsubsection*{Golpe: \code{CueVisual} y \code{CueStrike}}
+\code{CueVisual.StrikeAnimation} lleva el taco hasta la bola y, en el contacto, llama a \code{CueStrike.Strike} y hace vibrar el mando en proporción a la potencia. \code{CueStrike} es común al jugador y a la IA:
+\[
+  v = \Bigl(v_{\min} + (v_{\max} - v_{\min})\,p^2\Bigr)\cdot s_{\text{nitro}}, \qquad
+  \vec{c} = \vec{o} - \hat{d}\,R + (\hat{r}\,e_x + \hat{y}\,e_y)\,R\cdot 0{,}55
+\]
+donde $p$ es la potencia, $s_{\text{nitro}}$ el multiplicador de la rareza Nitro (con tope de 9~m/s), $\vec{o}$ el centro de la blanca, $\hat{d}$ la dirección, $R$ el radio, $\hat{r}$ la derecha del tiro y $(e_x, e_y)$ el efecto. Se aplica un impulso $m\,v\,\hat{d}$ en el punto $\vec{c}$ (\code{AddForceAtPosition}); al estar desplazado del centro, el mismo impulso genera el giro del efecto. Antes del impulso se dispara \code{BeforeStrike}, que hace empezar al \code{ShotTracker} a registrar el tiro.
+
+\subsubsection*{Cámara: \code{TableViewRig}}
+Mueve la raíz del \code{OVRCameraRig} compensando la posición real de la cabeza del jugador dentro del rig. Al apuntar, el ojo queda a 0,78~m detrás de la blanca y 0,34~m por encima; en la vista libre, a 2,1~m del centro de la mesa y 0,85~m por encima del paño, girando a 55\textdegree/s.
+
+\subsection{La física de cada bola: \code{Ball}}
+PhysX resuelve los choques; \code{Ball} configura el cuerpo (0,17~kg, sin amortiguación lineal, detección continua dinámica, interpolación, velocidad angular máxima 200~rad/s) y en cada \code{FixedUpdate} hace lo que PhysX no hace:
+\begin{enumerate}
+  \item \textbf{Troneras}: si el centro de la bola está en la boca de una tronera (\code{TableGeometry.PocketAt}) y a la altura del paño, la bola cae, salvo que una rareza la intercepte (\code{Ball.PocketInterceptor}, los portales). La caída es una animación de 0,25~s hacia abajo; después la bola se oculta.
+  \item \textbf{Fuera de la mesa}: por debajo del paño menos 15~cm, o al caer en el agua del minigolf.
+  \item \textbf{Rodadura}: reduce la velocidad horizontal en $a\,\Delta t$, con $a = 0{,}16$~m/s$^2$ (nueve veces más en la arena y la que fije el paño helado), y el giro en la misma proporción para no pelear con la fricción del paño. El efecto lateral se pierde más rápido.
+  \item \textbf{Parada limpia}: por debajo de 0,012~m/s y 1,2~rad/s la bola se detiene del todo.
+\end{enumerate}
+En \code{OnCollisionEnter}, la bola informa al \code{ShotTracker} del contacto con otra bola (solo una de las dos, la de número menor) o con una banda, reproduce el sonido según la velocidad relativa y avisa del choque con obstáculos (\code{Ball.ObstacleHit}, para el pinball). Una bola congelada cuenta como banda, no como bola tocada.
+
+\subsection{Evaluación de las reglas}
+\code{ShotTracker} rellena un \code{ShotRecord} durante el tiro: primera bola tocada, si hubo banda después del contacto, bolas entroneradas (en orden y en qué tronera), bolas fuera de la mesa, si la blanca entró, bandas de cada bola, choques con topes, portales y bolas que cruzaron la zona de un desafío. Las reglas devuelven un \code{ShotOutcome}: falta y su motivo, si el turno continúa, fin de partida y ganador, bola en mano, asignación de grupos, bolas que hay que recolocar y el mensaje para el jugador.
+
+\code{EightBallRules}, \code{ChallengeRules} y \code{FreePlayRules} son clases de C\# puras (sin \code{MonoBehaviour}), por lo que se prueban sin abrir ninguna escena (Sección~\ref{sec:pruebas}).
+
+\subsection{El turno de la IA}
+\code{AIOpponent.TakeTurn} pide tiros a \code{AIShotPlanner}, elige uno, le añade error y lo ejecuta con animaciones.
+
+\subsubsection*{Planificación: la bola fantasma}
+Para cada bola objetivo $T$ y cada tronera abierta $P$:
+\begin{enumerate}
+  \item Descarta la tronera si la bola llegaría con un ángulo mayor que su ángulo de entrada aceptable.
+  \item Calcula la \textbf{bola fantasma}, el punto donde debe estar la blanca en el contacto: $G = T - 2R\,\widehat{TP}$.
+  \item Descarta el tiro si el ángulo de corte supera 76\textdegree, si $G$ queda fuera de la mesa o si los caminos blanca~$\to$~$G$ y $T$~$\to$~$P$ no están libres (geometría analítica, sin rayos).
+  \item Puntúa el tiro, penalizando las entradas de lado en las troneras laterales:
+  \[
+    \text{puntuación} = \frac{\cos^2(\text{corte})}{1 + 0{,}55\,d_{CG} + 0{,}75\,d_{TP}}
+  \]
+  \item Estima la velocidad necesaria con la deceleración de rodadura $a$:
+  \[
+    v_{T} = \sqrt{2 a\, d_{TP}} + 0{,}65, \quad
+    v_{c} = \frac{v_{T}}{0{,}95\,\max(\cos(\text{corte}),\ 0{,}3)}, \quad
+    v_0 = 1{,}65\,\sqrt{v_c^2 + 2 a\, d_{CG}},
+  \]
+  limitada entre 0,7~m/s y el 80\,\% de la velocidad máxima. En tiros casi rectos (corte $< 10$\textdegree) añade algo de retroceso para no meter la blanca detrás.
+\end{enumerate}
+Si no hay ningún tiro limpio, propone un \textbf{tiro de seguridad}: tocar la bola propia más accesible con fuerza media. En el saque apunta a la bola 1 con potencia máxima. Con bola en mano, \code{ChooseCueBallPosition} coloca la blanca detrás de la bola fantasma del mejor tiro recto.
+
+\subsubsection*{Error y ejecución}
+Según la dificultad, la IA elige al azar entre los mejores 3, 2 o 1 tiros y suma un error gaussiano de ángulo ($\sigma$ = 2,4\textdegree, 1,0\textdegree{} o 0,3\textdegree; al 30\,\% en el saque) y de potencia ($\sigma$ = 22\,\%, 10\,\% o 4\,\%). Si el nitro está activo, divide la velocidad para compensarlo. Después el rival piensa (0,7~s), camina hasta la blanca (1,1~s), alinea el taco a la vista del jugador (1,3~s), lo retrasa (0,55~s) y golpea con el mismo \code{CueStrike} que el jugador.
+
+\subsection{Las rarezas en ejecución}
+Toda rareza hereda de \code{LevelModifier}:
+\begin{lstlisting}[language={[Sharp]C}]
+public abstract class LevelModifier : MonoBehaviour
+{
+    public virtual string DisplayName => GetType().Name;
+    public virtual string Hint => null;
+    public virtual void OnMatchStart(TurnManager turns) { }
+    public virtual void OnMatchEnd(TurnManager turns) { }
+    public virtual IEnumerator BeforeTurn(TurnManager turns, int player) { yield break; }
+    public virtual IEnumerator AfterShot(TurnManager turns, ShotRecord record,
+                                         ShotOutcome outcome) { yield break; }
+}
+\end{lstlisting}
+Como \code{BeforeTurn} y \code{AfterShot} son corrutinas, una rareza puede detener el ciclo de turno mientras ocurre algo (el armadillo caminando, una bola congelándose, los coches dando la vuelta). Para cambiar el juego, las rarezas usan unos pocos \textbf{puntos de enganche} estáticos o compartidos:
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}P{4.2cm}L@{}}
+  \toprule
+  \textbf{Punto de enganche} & \textbf{Quién lo usa} \\
+  \midrule
+  \code{Ball.PocketInterceptor} & Troneras lunares (portales) y \code{PocketGuard} (troneras cerradas durante escenas). \\
+  \code{Ball.ObstacleHit} & Pinball (los topes lanzan la bola). \\
+  \code{TableGeometry.PocketOpenFilter} & Troneras lunares (la IA solo apunta a las despiertas). \\
+  \code{TableGeometry.RollDecel} & Paño helado (deceleración $\times$~0,3). \\
+  \code{CueStrike.PowerScale} & Nitro ($\times$~1,5). \\
+  \code{Ball.SetFrozen} & Bolas congeladas (la bola pasa a cinemática y hace de banda). \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{aviso}[Limpieza obligatoria]
+Las suscripciones estáticas sobreviven entre partidas (el dominio de scripts no se recarga en cada Play). Toda rareza que se enganche a \code{Ball.PocketInterceptor} o \code{Ball.ObstacleHit} debe soltarse también en \code{OnDestroy}, no solo en \code{OnMatchEnd}; si no, en la partida siguiente las bolas dejan de caer en las troneras.
+\end{aviso}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}P{3.3cm}L@{}}
+  \toprule
+  \textbf{Rareza (clase)} & \textbf{Funcionamiento y parámetros} \\
+  \midrule
+  Armadillo (\code{ArmadilloCueBall}) & Cambia el aspecto de la blanca. Tras cada tiro se desenrolla (1,5~s), camina a 0,2~m/s entre 0,25 y 0,65~m hasta un punto libre lejos de las troneras y se enrolla (1,97~s). \\
+  Pinball (\code{PinballBumpers}) & Al chocar con un \code{Obstaculo\_Tope*}, la bola recibe 0,85~m/s extra (hasta 3,2~m/s), con destello y campanilla. \\
+  Paño helado (\code{IcyFelt}) & Deceleración $\times$~0,3 y paño escarchado (copias propias de los materiales). \\
+  Bolas congeladas (\code{FrozenBalls}) & Cada 3 turnos congela una bola durante 2 turnos (en el caos, cada turno), nunca la 8 ni la blanca, dejando al menos 2 bolas libres a cada jugador. \\
+  Troneras lunares (\code{MoonPockets}) & 2 troneras despiertas que rotan cada turno; una bola que entra en una dormida sale por otra tronera hacia dentro, conservando la velocidad. \\
+  Nitro (\code{NitroBoost}) & \code{PowerScale} = 1,5, sonido de turbo y estela de llama solo mientras la blanca rueda por el paño. \\
+  Derrape (\code{DriftFelt}) & Fuerza lateral perpendicular a la velocidad (0,35), hacia un lado sorteado y anunciado. \\
+  Coches RC (\code{RcCars}) & Cada 3 turnos, tres coches cinemáticos recorren la línea de carrera a 1,4~m/s empujando bolas; troneras cerradas con \code{PocketGuard}. Solo en mesas con línea de carrera. \\
+  Caos (\code{ChaosMode}) & Contiene una instancia de cada rareza compatible, desactivadas. Cada turno elige una (dos si al jugador solo le queda la 8), sin repetir las del turno anterior si es posible y sin juntar paño helado con derrape, y les pasa los ganchos del ciclo. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection*{La secuencia de la Gran Final}
+\code{KanjoEntrance} es una rareza que actúa en el primer \code{BeforeTurn}: deja la pared intacta y oculta el coche y a Kanjo; suena el motor acercándose (1,6~s); en el choque cambia la pared intacta por la rota, muestra el coche, suena el choque, lanza los cascotes y el polvo, y el coche entra derrapando; tras 1~s baja Kanjo, camina por los marcadores hasta su sitio y vuelve a reposo. Mientras Kanjo baja, \code{KanjoCrew} hace entrar y aparcar a la banda. A mitad de partida (tras 6 bolas entroneradas o 10 tiros), el coche embestidor choca contra la cabecera: las bolas reciben un impulso de 0,25 a 0,5~m/s, el mando vibra, las troneras se cierran con \code{PocketGuard} durante la sacudida y, por comodidad, la cámara no tiembla: antes del golpe se lleva al jugador a una vista lateral.
+
+\subsection{La interfaz durante la partida}
+\begin{itemize}
+  \item \textbf{Pizarras} (\code{Scoreboard}): título, grupos y bolas de cada jugador, turno, último mensaje y pie (nivel, rival, dificultad o rareza activa). \code{ScoreboardMirror} copia la pizarra norte en la sur.
+  \item \textbf{Mensajes} (\code{Toast}): aparecen a 1,1~m, algo por debajo de la mirada, y siguen la mirada con suavidad.
+  \item \textbf{HUD de apuntado} (\code{AimHud}): barra de potencia e indicador de efecto junto a la blanca.
+  \item \textbf{Bocadillos} (\code{SpeechBubble}): siempre mirando al jugador; «hablan» con sílabas de galimatías del banco de sonidos (una por cada tres letras del texto, entre 3 y 28, a unas 9 por segundo) con el tono del personaje.
+  \item \textbf{Pausa} (\code{PauseMenu}): el botón Menú pone \code{Time.timeScale = 0} y abre Reanudar, Reiniciar, Recolocar triángulo (solo práctica) y Menú principal.
+\end{itemize}
+
+\subsection{Fin de la partida, guardado y vuelta}
+Cuando \code{Rules.Evaluate} declara el fin, el \code{TurnManager} lanza \code{MatchEnded}, el jingle, confeti y aplausos si gana el jugador, espera 1,6~s y llama a \code{FinishMatch}:
+\begin{itemize}
+  \item \textbf{Campaña y partida rápida}: estrellas = \code{StarsFor(ganó, faltas)} (1 por ganar, +1 con dos faltas o menos, +1 sin faltas). En la campaña, \code{SaveSystem.RecordLevel} guarda las estrellas si mejoran. La pantalla final ofrece Revancha, Siguiente nivel (si ganó y hay otro) y Menú principal. Al ganar el último nivel, el segundo botón pasa a ser «Ver créditos» (\code{CreditsRoll}).
+  \item \textbf{Desafío}: \code{SaveSystem.RecordChallenge} y pantalla con Reintentar y Siguiente desafío.
+\end{itemize}
+El progreso es un JSON en \code{Application.persistentDataPath/billar\_progreso.json} (en el editor de Windows, \code{AppData/LocalLow/DefaultCompany/Billar/}):
+\begin{lstlisting}
+{ "version": 1, "unlockedLevel": 1,
+  "levels":     [ { "id": "nivel1", "stars": 3 }, ... ],
+  "challenges": [ { "id": "calentamiento", "stars": 2 }, ... ],
+  "trophies": [ ... ], "campaignCompleted": false }
+\end{lstlisting}
+Las opciones van aparte, en \code{PlayerPrefs}. Volver al menú es otro \code{SceneLoader.Load("MainMenu")}, y el ciclo empieza de nuevo; la música sigue donde estaba.
+
+% =====================================================================
+\section{Compilación y despliegue}
+\label{sec:apk}
+% =====================================================================
+
+\subsection{Comandos del menú \menu{Billar}}
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}P{5.4cm}L@{}}
+  \toprule
+  \textbf{Comando} & \textbf{Qué hace} \\
+  \midrule
+  \menu{Construir escenas} & Regenera datos, prefabs y escenas (Sección~\ref{sec:generador}). \\
+  \menu{Exportar APK (Quest)} & Sube la versión y genera \code{Builds/Billar\_v1.1.N.apk}. \\
+  \menu{Exportar APK e instalar en Quest} & Igual, y la instala por adb si hay un Quest conectado. \\
+  \menu{Instalar última APK en Quest} & Instala \code{Builds/Billar\_ultima.apk}. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{\code{BillarApk.Export}}
+\begin{enumerate}
+  \item Escribe \code{Builds/estado.txt} («en curso») y programa la exportación para el siguiente ciclo del editor, de modo que quien la lanza no se queda bloqueado.
+  \item Cambia la plataforma a Android si hace falta (la primera vez reimporta todo), con Gradle y APK (no \emph{App Bundle}).
+  \item \textbf{Versión}: sube el código de versión de Android (Android exige que crezca para actualizar la app) y deriva el nombre visible: \code{1.1.(código - 10)}. La serie 1.0 llegó hasta el código 9.
+  \item Compila las escenas activas de Build Settings. Si no hay ninguna, pide ejecutar antes \menu{Construir escenas}.
+  \item Si sale bien, copia la APK a \code{Billar\_ultima.apk} y apunta en \code{Builds/historial.txt} la fecha, la versión, el tamaño real del archivo y la duración. Si falla, apunta el primer error.
+  \item Opcionalmente instala con el \code{adb} que trae el módulo Android de Unity: comprueba que haya un dispositivo y ejecuta \code{adb install -r}.
+\end{enumerate}
+También se puede lanzar sin abrir el editor, desde la línea de comandos: \code{-executeMethod Billar.EditorTools.BillarApk.BuildFromCommandLine}.
+
+\subsection{Ajustes del proyecto relevantes}
+\begin{itemize}
+  \item Nombre del producto \emph{Billar}; el identificador de la aplicación se mantiene del nombre anterior para que la APK actualice la misma app instalada.
+  \item Android ARM64, API mínima 32 y objetivo 34, color lineal, estéreo \emph{Single Pass Instanced}, Input System activo.
+  \item En el casco la app aparece en \emph{Biblioteca $\to$ Orígenes desconocidos}. El Quest debe estar en modo desarrollador y aceptar la depuración USB.
+\end{itemize}
+
+% =====================================================================
+\section{Pruebas automatizadas}
+\label{sec:pruebas}
+% =====================================================================
+Las 35 pruebas EditMode (\code{Assets/\_Billar/Tests/EditMode/}) se ejecutan desde el \emph{Test Runner} de Unity sin abrir escenas. Las que tocan el guardado redirigen el archivo con \code{SaveSystem.PathOverride} para no alterar el progreso real.
+
+\small
+\begin{xltabular}{\textwidth}{@{}P{3.6cm}L@{}}
+  \toprule
+  \textbf{Archivo} & \textbf{Qué comprueba} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Archivo} & \textbf{Qué comprueba} \\
+  \midrule
+  \endhead
+  \code{EightBallRulesTests} & Saque sin meter (pasa el turno, mesa abierta); saque metiendo (sigue el turno, mesa abierta); la 8 en el saque se recoloca; asignación de grupos; faltas (blanca dentro, no tocar, bola ajena primero, sin banda tras el contacto, la 8 primero con mesa abierta); meter solo bola rival; la 8 antes de tiempo, la 8 con la última bola del grupo o con la blanca pierden; la 8 tras limpiar gana; bola saltada se recoloca; regla de estrellas. \\
+  \code{ChallengeRulesTests} & Estrellas según los tiros, quedarse sin tiros, fallos (blanca, la 8, tronera equivocada), condiciones (orden, primer contacto, bandas, topes, portales, zona) y que cada desafío generado quepa en su mesa. \\
+  \code{TableAndModifierTests} & Punto en polígono (estrella cóncava); captura en el centro de cada tronera de las 5 mesas, y no en el centro de la mesa; triángulo y puntos de saque dentro de la zona de juego y lejos de obstáculos; pista del circuito; detección de obstáculos; nombre en español de cada rareza y validez de la lista del caos; troneras fuera del contorno; troneras lunares (2 despiertas que rotan) y filtro de troneras; práctica libre; guardado (ida y vuelta, mejores estrellas); \textbf{cada evento de sonido tiene clip} y \textbf{cada archivo de sonido está documentado en \code{FUENTES.md}}. \\
+  \bottomrule
+\end{xltabular}
+\normalsize
+
+% =====================================================================
+\section{Cómo ampliar el proyecto}
+\label{sec:ampliar}
+% =====================================================================
+
+\subsection{Añadir un modelo}
+\begin{enumerate}
+  \item Crear \code{Modelos3D/\_scripts/<modelo>.py} con \code{bb.clear\_scene()}, la construcción y \code{bb.save\_and\_export("<Nombre>", "<subcarpeta de Art>")}. Respetar las convenciones de ejes y de nombres de materiales.
+  \item Añadirlo a la lista \code{MODELOS} de \code{generar\_todo.py}.
+  \item Ejecutarlo en Blender y, en Unity, colocarlo desde el generador (nunca a mano en la escena) y ejecutar \menu{Construir escenas}.
+\end{enumerate}
+
+\subsection{Añadir una mesa}
+\begin{enumerate}
+  \item Script en Blender que construya la mesa con piezas \code{Obstaculo\_*} y escriba \code{<Mesa>\_geometria.json}, guardando con \code{group="Mesas"}.
+  \item En \code{TableImporter.ImportAll}, una entrada \code{FromJson(...)} con su nombre visible, el FBX y los puntos de saque y triángulo.
+  \item En \code{BillarBuilder.BuildData}, añadirla a \code{assets.tables}. Si tiene topes, marcarla con \code{bumpers}.
+  \item Comprobar con las pruebas de mesas (captura de troneras, saque dentro de la zona de juego).
+\end{enumerate}
+
+\subsection{Añadir una rareza}
+\begin{enumerate}
+  \item Añadir un valor \textbf{al final} de \code{ModifierKind} (los niveles guardan el número).
+  \item Crear la clase en \code{Scripts/Levels/} heredando de \code{LevelModifier}, con \code{DisplayName} y \code{Hint}, y soltando en \code{OnMatchEnd} \emph{y} en \code{OnDestroy} todo gancho estático.
+  \item Construirla en \code{ModifierFactory.Build}; si encaja en el caos, añadirla a \code{ChaosPool}; si depende de la mesa, declararlo en \code{ModifierInfo.CompatibleWith}.
+  \item Darle nombre en \code{ModifierInfo.Name} (lo exige una prueba) y añadirla a la lista de la partida rápida en \code{MainMenuUI}.
+\end{enumerate}
+
+\subsection{Añadir un nivel o un desafío}
+Un nivel es una llamada más a \code{Level(...)} en \code{BillarBuilder.BuildData} (y su carta en el prefab del menú); un desafío, una llamada a \code{Ch(...)} en \code{BillarBuilder.Challenges.cs}, con las bolas en coordenadas locales de la mesa. Después, \menu{Construir escenas}.
+
+\subsection{Añadir un sonido}
+Seguir el proceso de la Sección~\ref{sec:audio}: original en \code{Audio\_origen/} con su fila en \code{indice.tsv}, clip en \code{Audio/SFX/<Evento>/}, fila en \code{FUENTES.md} y autor en los créditos. Para un evento nuevo, añadir su campo en \code{SoundBank}, cargarlo en \code{BuildSoundBank} y crear su método en \code{BillarAudio}. Las pruebas fallan si un archivo no está documentado o un evento no tiene clip.
+
+% =====================================================================
+\section{Problemas conocidos y trampas}
+\label{sec:trampas}
+% =====================================================================
+\small
+\begin{xltabular}{\textwidth}{@{}P{5.2cm}L@{}}
+  \toprule
+  \textbf{Síntoma} & \textbf{Causa y solución} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Síntoma} & \textbf{Causa y solución} \\
+  \midrule
+  \endhead
+  El modo Play se detiene a los pocos segundos con Quest Link conectado. & OpenXR abre sesión y, si el casco no está puesto, la cierra y para el Play. Para pruebas sin casco, desactivar \emph{Initialize XR on Startup} y volver a activarlo antes de compilar. \\
+  La compilación de Android falla con el error 0x800711C7. & \emph{Smart App Control} de Windows bloquea bibliotecas sin firmar del módulo Android de Unity: hay que desactivarlo. \\
+  Un modelo nuevo aparece con el tamaño o el aspecto antiguos. & El FBX exportado con el editor en segundo plano no se reimportó. \menu{Construir escenas} refresca al empezar; si no, reimportar el FBX a la fuerza. \\
+  Los neones no brillan. & URP apaga \code{\_EMISSION} al importar; lo reactiva \code{BlenderMaterialImport}. El material debe llamarse \code{Neon\_*}. \\
+  Un material de Blender no se ve metálico. & El FBX no transmite \emph{Metallic}: usar un nombre con \code{Laton}, \code{Metal}, \code{Cadena}, \code{Clavo} o \code{Hebilla}. \\
+  Tras una partida con rarezas, las bolas no caen en las troneras. & Un gancho estático no se soltó. Limpiarlo también en \code{OnDestroy}. \\
+  Las estrellas salen como cuadros vacíos. & La fuente no tiene esos caracteres: usar \code{UiGlyphs} (sprite asset \code{Estrellas}). \\
+  Las pruebas de IA contra IA cambian el progreso del jugador. & \code{TurnManager.DebugAiVsAi} juega partidas reales y escribe \code{billar\_progreso.json}: borrarlo al terminar. \\
+  En Blender, al escalar un objeto con hijos, los hijos conservan la escala antigua. & No reasignar \code{matrix\_world} sin \code{view\_layer.update()}; mejor escalar la malla y la posición. \\
+  Un prefab editado mientras la escena está en Play rompe la partida. & No editar prefabs instanciados en la escena que se está jugando. \\
+  \bottomrule
+\end{xltabular}
+\normalsize
+
+% =====================================================================
+\appendix
+\section{Glosario}
+% =====================================================================
+\begin{description}[leftmargin=0pt,labelsep=0.5em]
+  \item[Bola fantasma:] posición que debe ocupar la blanca en el instante del contacto para mandar la bola objetivo en una dirección.
+  \item[Corrutina:] función de Unity (\code{IEnumerator}) que se reparte en varios fotogramas; el ciclo de turno y las rarezas las usan para esperar.
+  \item[FBX:] formato de intercambio de modelos 3D entre Blender y Unity.
+  \item[Generador:] el código de \code{Assets/\_Billar/Editor/} que construye escenas, prefabs y datos.
+  \item[Prefab:] objeto de Unity guardado como recurso reutilizable.
+  \item[Rareza:] mecánica que altera el billar en un nivel; en código, un \code{LevelModifier}.
+  \item[ScriptableObject:] recurso de datos de Unity (niveles, mesas, rivales, desafíos, catálogo, banco de sonidos).
+  \item[Sonda de reflejos:] captura horneada del entorno que usan los materiales brillantes para reflejar.
+  \item[URP:] \emph{Universal Render Pipeline}, el sistema de renderizado de Unity usado en el proyecto.
+\end{description}
+
+\end{document}

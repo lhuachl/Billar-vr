@@ -18,6 +18,7 @@ namespace Billar
         private BallSet balls;
         private Material trailMaterial;
         private TrailRenderer trail;
+        private Vector3 lastCuePos;
         private bool active;
 
         public void Init(CueStrike cueStrike, BallSet set, Material material)
@@ -51,7 +52,20 @@ namespace Billar
         {
             if (trail == null) return;
             var cue = balls.Cue;
-            bool fast = active && cue.InPlay && !cue.Body.isKinematic && cue.Body.linearVelocity.sqrMagnitude > 0.5f * 0.5f;
+            // Solo rodando por el paño: ni al caer por una tronera, ni al recolocarla, ni si salta por los aires.
+            if (!cue.InPlay || cue.Body.isKinematic)
+            {
+                if (trail.positionCount > 0) trail.Clear();
+                if (trail.emitting) trail.emitting = false;
+                return;
+            }
+            // Si la blanca salta de sitio (vuelve a un hueco libre), se corta la estela para no pintar un rayo.
+            Vector3 pos = cue.transform.position;
+            if ((pos - lastCuePos).sqrMagnitude > 0.15f * 0.15f && trail.positionCount > 0) trail.Clear();
+            lastCuePos = pos;
+            var table = balls.table;
+            bool onFelt = table == null || Mathf.Abs(cue.transform.position.y - table.LocalToBallWorld(Vector2.zero).y) < 0.05f;
+            bool fast = active && onFelt && cue.Body.linearVelocity.sqrMagnitude > 0.5f * 0.5f;
             if (trail.emitting != fast) trail.emitting = fast;
         }
 

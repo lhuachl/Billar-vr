@@ -16,6 +16,7 @@ namespace Billar
         public float RollDecel { get; set; }
 
         private Vector2[] poly;   // contorno en sentido antihorario
+        private TableDefinition polyFor;   // definición con la que se calculó (si cambia, se recalcula)
         private Vector2 boundsMin, boundsMax;
 
         public float FeltHeight => definition.feltHeight;
@@ -46,7 +47,8 @@ namespace Billar
 
         private void EnsurePoly()
         {
-            if (poly != null && poly.Length > 0) return;
+            if (poly != null && poly.Length > 0 && polyFor == definition) return;
+            polyFor = definition;
             poly = BuildContour(definition);
             boundsMin = new Vector2(float.MaxValue, float.MaxValue);
             boundsMax = new Vector2(float.MinValue, float.MinValue);

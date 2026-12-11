@@ -16,11 +16,11 @@ MonoBehaviour:
   number: 7
   title: La Gran Final
   boardTitle: LA GRAN FINAL
-  description: 'Kanjo ha aparcado su deportivo dentro del bar. Caos: cada turno, una rareza al azar.'
-  welcome: "La Gran Final. Kanjo ha entrado con el coche. Cada turno, una rareza distinta. \xA1Gana el torneo!"
+  description: Kanjo y su banda han tomado el bar y lo han convertido en un circuito. Cada turno, una rareza; cada pocos, carrera de coches teledirigidos.
+  welcome: "La Gran Final en el circuito nocturno. Cada turno, una rareza; los coches teledirigidos de Kanjo cruzan la pista cada pocos turnos. \xA1Gana el torneo!"
   venue: 4
-  table: {fileID: 11400000, guid: e76b4596ed2bb4947a191d388e2a7a95, type: 2}
-  modifiers: 05000000i
+  table: {fileID: 11400000, guid: 8142680953692e14a99bfb374d1221c5, type: 2}
+  modifiers: 0500000008000000i
   rival: {fileID: 11400000, guid: 0e3824dfa9dc26340bcc3fc1e3f52b0b, type: 2}
   difficulty: 2
   useOptionsDifficulty: 0
